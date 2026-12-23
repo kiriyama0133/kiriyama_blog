@@ -91,7 +91,11 @@ try {
   console.log('→ 推送到 gh-pages 分支')
   run('git', ['push', '--force', remoteUrl, 'gh-pages:gh-pages'], { cwd: staging })
 } finally {
-  rmSync(staging, { recursive: true, force: true })
+  try {
+    rmSync(staging, { recursive: true, force: true })
+  } catch {
+    // 清理失败不影响已完成的推送，临时目录交给系统回收
+  }
 }
 
 console.log(`✓ 已发布：${siteUrl}`)
