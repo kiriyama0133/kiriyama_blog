@@ -51,6 +51,9 @@
 - `failOnError:false` 会静默吞掉预渲染失败 → 排查线上怪现象先怀疑旧产物残留。
 - **`experimental.payloadExtraction` 保持默认 true**：关掉会退化成下载 `sql_dump.txt`，构建不一致时「链接对但点进去 404、刷新正常」。
 - 该故障三步定位：抓首页 `<a href>` → 对比 sql_dump 的 path 列 → 比 `checksum_content` 与 JS 里的 `checksums.content`（不等 = 非同次构建）。
+- GitHub Pages 项目页 `https://kiriyama0133.github.io/kiriyama_blog/`：生产默认 `baseURL: '/kiriyama_blog/'`（`NUXT_APP_BASE_URL` 可覆盖，dev 为 `/`）；部署用 `scripts/deploy.mjs`（`pnpm build:deploy` 构建+推，`pnpm deploy` 只推已有 `.output/public`），force push 到 `gh-pages` 分支；产物根必须有 `.nojekyll`。
+- Nitro `crawlLinks` 会跳过以 `.xxx` 结尾的路径（`community.mvvm.toolkit` 等）→ `index.vue` 在 `import.meta.prerender` 下 `prerenderRoutes(pages.value.map(p => p.path))` 显式登记全部文章路由；每篇页面的 setup 会补登自己的 `contentApiUrl`。
+- 部署暂存目录不能放 `/tmp`（本机 tmpfs 仅 10M），用 `node_modules/.cache/gh-pages-*`。
 
 ## URL / 路径
 - 比较或查询前一律过 `app/utils/path.ts` 的 `canonicalPath()`（解码 + 去尾斜杠）。
