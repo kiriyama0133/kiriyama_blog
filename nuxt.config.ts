@@ -1,6 +1,12 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import tailwindcss from '@tailwindcss/vite'
 
+// GitHub Pages 项目页部署在 /<repo>/ 子路径下；本地 dev 走根路径，可用 NUXT_APP_BASE_URL 覆盖
+// （自定义域名或用户站点仓库时传 `/`）。
+const baseURL = (
+  process.env.NUXT_APP_BASE_URL || (process.env.NODE_ENV === 'production' ? '/kiriyama_blog/' : '/')
+).replace(/\/?$/, '/')
+
 export default defineNuxtConfig({
   css: ['~/assets/css/main.css', '~/assets/css/main.scss'],
   modules: ['@nuxt/content', '@pinia/nuxt', '@vueuse/nuxt', '@nuxt/eslint', '@nuxtjs/i18n'],
@@ -19,7 +25,9 @@ export default defineNuxtConfig({
     }
   },
   app: {
+    baseURL,
     head: {
+      link: [{ rel: 'icon', type: 'image/x-icon', href: `${baseURL}favicon.ico` }],
       script: [
         {
           // 首屏防闪：在样式生效前把 .dark 挂到 <html> 上。

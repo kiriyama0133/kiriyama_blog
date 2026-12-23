@@ -27,6 +27,12 @@ watchEffect(() => {
   }
 })
 
+if (import.meta.prerender && pages.value) {
+  // Nitro 的 crawlLinks 会把带点号的路径（如 xxx.toolkit）当成静态文件扩展名跳过，
+  // 这里直接登记全部文章路由，避免少数文章漏生成。
+  prerenderRoutes(pages.value.map((item) => item.path))
+}
+
 // 列表页只有站点名，不挂「· 站点名」尾巴
 useSeoMeta({
   title: () => pageTitle(t('home.seoTitle')),
