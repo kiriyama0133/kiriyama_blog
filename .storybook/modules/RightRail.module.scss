@@ -1,0 +1,14 @@
+.right-rail {
+  position: fixed;
+  right: 0.5rem;
+  top: 50%;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: var(--rail-gap, 0.75rem);
+  transform: translateY(-50%);
+}
+
+.right-rail__fan {
+  width: var(--rail-fan-width, 13.5rem);
+}

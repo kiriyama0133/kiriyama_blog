@@ -1,5 +1,7 @@
 <template>
   <NuxtRouteAnnouncer />
+  <!-- 全站顶部的水平滚动追踪进度条 -->
+  <TopScrollProgress />
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>

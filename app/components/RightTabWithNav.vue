@@ -6,6 +6,7 @@ import { useContentStore } from '~/stores/content'
 import FanVirtualList from '~/components/FanVirtualList.vue'
 import RightRail from '~/components/RightRail.vue'
 import { canonicalPath } from '~/utils/path'
+import styles from '~~/.storybook/modules/RightTabWithNav.module.scss'
 
 const store = useContentStore()
 const route = useRoute()
@@ -24,7 +25,7 @@ function isActive(path: string) {
 <template>
   <RightRail>
     <FanVirtualList
-      class="fan"
+      :class="styles.fan"
       :items="items"
       driver="window"
       :item-height="56"
@@ -39,7 +40,13 @@ function isActive(path: string) {
         <NuxtLink
           :to="item.path"
           class="doc-link hidden truncate md:block"
-          :class="{ 'doc-link--front': active, 'doc-link--active': isActive(item.path) }"
+          :class="[
+            styles['doc-link'],
+            {
+              [styles['doc-link--front']]: active,
+              [styles['doc-link--active']]: isActive(item.path)
+            }
+          ]"
         >
           {{ item.title }}
         </NuxtLink>
@@ -47,28 +54,3 @@ function isActive(path: string) {
     </FanVirtualList>
   </RightRail>
 </template>
-
-<style lang="scss" scoped>
-.fan {
-  height: min(100vh, 34rem);
-}
-
-.doc-link {
-  width: 8rem;
-  padding: 0.45rem 0.75rem;
-  border: 1px solid transparent;
-  border-radius: 0.5rem;
-  font-size: 0.8125rem;
-  line-height: 1.15rem;
-  text-decoration: none;
-  box-shadow: 0 0 0 0 transparent;
-}
-
-.doc-link--front {
-  box-shadow: 0 6px 18px -8px rgb(0 0 0 / 0.35);
-}
-
-.doc-link--active {
-  font-weight: 600;
-}
-</style>

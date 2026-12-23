@@ -93,7 +93,7 @@ export default defineNuxtConfig({
     preset: 'static',
     prerender: {
       crawlLinks: true,
-      routes: ['/'],
+      routes: ['/', '/api/content/list.json'],
       failOnError: false
     }
   },

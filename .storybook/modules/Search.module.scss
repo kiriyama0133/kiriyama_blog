@@ -1,0 +1,79 @@
+.search-container {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-icon {
+  display: inline-block;
+  width: 1.5rem;
+  height: 1.5rem;
+  /* 语义变量：亮色 = 近黑，暗色 = 近白 */
+  background-color: var(--ui-text-strong);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  transition: background-color 0.2s ease;
+}
+
+// 搜索落空：告警红（暗色下换成更亮的红，深底才看得清）
+.is-wrong {
+  background-color: var(--ui-wrong);
+}
+
+.search_input {
+  height: 100%;
+  width: 100%;
+  min-width: 0;
+  background-color: transparent;
+  color: var(--ui-text-strong);
+
+  // 去掉 type="search" 原生的清除按钮，只留自定义的 .clear
+  appearance: none;
+
+  &::-webkit-search-cancel-button,
+  &::-webkit-search-decoration {
+    display: none;
+  }
+
+  &::placeholder {
+    color: var(--ui-placeholder);
+  }
+
+  &:focus {
+    border: none;
+    outline: none;
+  }
+}
+
+.dots {
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  animation: dots-pulse 1s ease-in-out infinite;
+}
+
+.clear {
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: none;
+  border-radius: 999px;
+  background-color: transparent;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.18s;
+}
+
+@keyframes dots-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}

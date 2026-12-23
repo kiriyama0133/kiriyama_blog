@@ -1,0 +1,36 @@
+.fan-list {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.fan-list__scroller {
+  height: 100%;
+  overflow-y: auto;
+  // overscroll-behavior 交给 scrollerProps 内联控制（见脚本里的注释：window 模式必须放开）
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.fan-list__stage {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  // overflow:hidden 有两个作用：裁掉飞出去的条目，
+  // 并阻止它们扩大滚动容器的 scrollable overflow（否则会滚不到头）
+  overflow: hidden;
+}
+
+.fan-list__item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+.fan-list__tail {
+  pointer-events: none;
+}

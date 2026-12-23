@@ -11,6 +11,7 @@
 import { computed, ref } from 'vue'
 import FanVirtualList from '~/components/FanVirtualList.vue'
 import { useReaderStore } from '~/stores/reader'
+import styles from '~~/.storybook/modules/TocFanNav.module.scss'
 
 withDefaults(
   defineProps<{
@@ -47,10 +48,10 @@ function onPick(id: string, index: number) {
 </script>
 
 <template>
-  <div class="toc-fan">
+  <div :class="styles['toc-fan']">
     <FanVirtualList
       ref="fan"
-      class="toc-fan__list"
+      :class="styles['toc-fan__list']"
       :items="items"
       :item-height="itemHeight"
       :radius="radius"
@@ -64,67 +65,20 @@ function onPick(id: string, index: number) {
       <template #default="{ item, index, active }">
         <button
           type="button"
-          class="toc-link"
-          :class="{ 'toc-link--front': active, 'toc-link--active': reader.activeId === item.id }"
+          :class="[
+            styles['toc-link'],
+            {
+              [styles['toc-link--front']]: active,
+              [styles['toc-link--active']]: reader.activeId === item.id
+            }
+          ]"
           :style="{ paddingLeft: `${0.55 + (item.depth - 2) * 0.6}rem` }"
           :title="item.text"
           @click="onPick(item.id, index)"
         >
-          <span class="toc-link__text">{{ item.text }}</span>
+          <span :class="styles['toc-link__text']">{{ item.text }}</span>
         </button>
       </template>
     </FanVirtualList>
   </div>
 </template>
-
-<style lang="scss" scoped>
-.toc-fan {
-  height: min(100vh, 30rem);
-}
-
-.toc-fan__list {
-  height: 100%;
-}
-
-.toc-link {
-  display: block;
-  width: 8.5rem;
-  padding: 0.4rem 0.7rem;
-  overflow: hidden;
-  border: 1px solid transparent;
-  border-radius: 0.5rem;
-  background-color: transparent;
-  /* 用 main.css 的语义变量，跟着 .dark 自己翻（@theme 的变量是按需输出的，别直接用） */
-  color: var(--ui-text);
-  font-size: 0.8125rem;
-  line-height: 1.1rem;
-  text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    color 0.2s,
-    box-shadow 0.2s;
-
-  &:hover {
-    color: var(--ui-text-strong);
-  }
-}
-
-// 落在扇形「前位」的那一条（距离锚点最近）
-.toc-link--front {
-  box-shadow: 0 6px 18px -8px rgb(0 0 0 / 0.35);
-}
-
-// 当前正在阅读的章节
-.toc-link--active {
-  color: var(--ui-text-strong);
-  font-weight: 600;
-}
-
-.toc-link__text {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-</style>

@@ -1,26 +1,79 @@
 <template>
-  <div ref="wrapper" class="update-heatmap">
-    <div class="head">
-      <h3 class="head__title">{{ t('heatmap.title') }}</h3>
-      <p class="head__meta">{{ meta }}</p>
+  <div ref="wrapper" :class="styles['update-heatmap']">
+    <div :class="styles.head">
+      <h3 :class="styles['head__title']">{{ t('heatmap.title') }}</h3>
+      <p :class="styles['head__meta']">{{ meta }}</p>
     </div>
 
-    <VueUiHeatmap v-if="hasData && layoutWidth > 0" :dataset="grid.dataset" :config="config" />
-    <p v-else-if="!hasData" class="empty">{{ t('heatmap.empty') }}</p>
+    <template v-if="hasData && layoutWidth > 0">
+      <div :class="styles['chart-wrap']" :style="{ width: `${layoutWidth}px` }">
+        <Chart
+          :definition="heatmapDefinition"
+          :width="layoutWidth"
+          :height="CHART_HEIGHT"
+          :aria-label="t('heatmap.title')"
+        >
+          <template #tooltipBody="{ points }">
+            <div v-if="points[0]?.datum" :class="styles['tooltip-card']">
+              <div :class="styles['tooltip-heading']">
+                {{
+                  t('heatmap.tooltipDate', {
+                    date: points[0].datum.date || '—',
+                    weekday: points[0].datum.weekday
+                  })
+                }}
+              </div>
+              <div :class="styles['tooltip-row']">
+                <span
+                  :class="styles['tooltip-swatch']"
+                  :style="{ backgroundColor: points[0].color || palette.cold }"
+                />
+                <span>{{ t('heatmap.tooltipCount', { count: points[0].datum.count }) }}</span>
+              </div>
+            </div>
+          </template>
+        </Chart>
+
+        <div :class="styles.legend" aria-hidden="true">
+          <span>0</span>
+          <span
+            v-for="(swatch, idx) in legendSwatches"
+            :key="idx"
+            :class="styles['legend-swatch']"
+            :style="{ backgroundColor: swatch }"
+          />
+          <span>{{ grid.maxCount }}</span>
+        </div>
+      </div>
+    </template>
+
+    <p v-else-if="!hasData" :class="styles.empty">{{ t('heatmap.empty') }}</p>
   </div>
 </template>
 
 <script setup lang="ts">
-import { VueUiHeatmap } from 'vue-data-ui'
-import 'vue-data-ui/style.css'
-import type { VueUiHeatmapDatapoint } from 'vue-data-ui'
+import { computed, onMounted, ref, watch } from 'vue'
+import { cell, defineChart } from '@tanstack/charts'
+import { scaleBand } from '@tanstack/charts/scales/band'
+import { scaleLinear } from '@tanstack/charts/scales/linear'
+import { tooltip } from '@tanstack/charts/tooltip'
+import { Chart } from '@tanstack/charts/vue'
 import { useElementSize } from '@vueuse/core'
 import { useUpdateHeatmap } from '~/composables/useUpdateHeatmap'
 import { shiftDayKey } from '~/utils/heatmap'
+import styles from '~~/.storybook/modules/UpdateHeatmap.module.scss'
+
+interface CalendarCellDatum {
+  week: string
+  weekday: string
+  date: string
+  count: number
+}
 
 const MAX_CHART_WIDTH = 560
-const CELL_TARGET = 16
-const CHART_CHROME = 150
+const CELL_TARGET = 15
+const CHART_CHROME = 44
+const CHART_HEIGHT = 138
 
 const { t } = useI18n()
 const { grid, hasData } = useUpdateHeatmap()
@@ -44,149 +97,123 @@ const { isDark } = useTheme()
 const palette = ref({
   cold: '#e7e5d6',
   hot: '#7d8065',
-  tooltipBg: '#ffffff',
-  tooltipText: '#212122',
-  tooltipBorder: '#e0e0f0'
+  foreground: '#212122',
+  muted: '#6e6e70',
+  grid: '#e0e0f0'
 })
 
 function readPalette() {
   if (!import.meta.client) return
-  const styles = getComputedStyle(document.documentElement)
-  const pick = (name: string, fallback: string) => styles.getPropertyValue(name).trim() || fallback
+  const cs = getComputedStyle(document.documentElement)
+  const pick = (name: string, fallback: string) => cs.getPropertyValue(name).trim() || fallback
   palette.value = {
     cold: pick('--ui-heat-cold', '#e7e5d6'),
     hot: pick('--ui-heat-hot', '#7d8065'),
-    tooltipBg: pick('--ui-alert-bg', '#ffffff'),
-    tooltipText: pick('--ui-text', '#212122'),
-    tooltipBorder: pick('--ui-line', '#e0e0f0')
+    foreground: pick('--ui-text', '#212122'),
+    muted: pick('--ui-text-muted', '#6e6e70'),
+    grid: pick('--ui-line', '#e0e0f0')
   }
 }
 
 onMounted(readPalette)
 watch(isDark, readPalette)
 
-/** 坐标轴、图例、标题这些文字色统一走 currentColor，由外层 `color: var(--ui-text)` 提供 */
-const config = computed(() => ({
-  responsive: false,
-  // 右上角那个「选项」菜单：图表已经很挤了，关掉
-  userOptions: { show: false },
-  table: { show: false },
-  style: {
-    fontFamily: 'inherit',
-    // 格子间隙是用「背景色的描边」画出来的，透明 = 间隙透出弹窗底色
-    backgroundColor: 'transparent',
-    layout: {
-      width: layoutWidth.value,
-      height: 150,
-      padding: { top: 4, right: 0, bottom: 0, left: 0 },
-      cells: {
-        colors: {
-          hot: palette.value.hot,
-          cold: palette.value.cold,
-          underlayer: palette.value.cold
-        },
-        spacing: 2,
-        value: { show: false }
-      },
-      dataLabels: {
-        xAxis: {
-          show: true,
-          values: grid.value.xLabels,
-          fontSize: 9,
-          color: 'currentColor',
-          rotation: 0,
-          autoRotate: { enable: false }
-        },
-        yAxis: {
-          show: true,
-          values: grid.value.yLabels,
-          fontSize: 10,
-          color: 'currentColor'
+function parseHex(hex: string): [number, number, number] {
+  const clean = hex.replace('#', '')
+  const full = clean.length === 3 ? clean.replace(/(.)/g, '$1$1') : clean
+  const num = Number.parseInt(full, 16)
+  if (Number.isNaN(num)) return [125, 128, 101]
+  return [(num >> 16) & 255, (num >> 8) & 255, num & 255]
+}
+
+function mixHex(a: string, b: string, ratio: number): string {
+  const [r1, g1, b1] = parseHex(a)
+  const [r2, g2, b2] = parseHex(b)
+  const lerp = (x: number, y: number) => Math.round(x + (y - x) * ratio)
+  return `rgb(${lerp(r1, r2)}, ${lerp(g1, g2)}, ${lerp(b1, b2)})`
+}
+
+const legendSwatches = computed(() =>
+  [0, 0.25, 0.5, 0.75, 1].map((step) => mixHex(palette.value.cold, palette.value.hot, step))
+)
+
+/** 将 7×N 矩阵拍平为 TanStack Charts `cell` 可直接消费的日历单元格列表 */
+const calendarCells = computed<CalendarCellDatum[]>(() => {
+  const { dataset, columnDates, yLabels } = grid.value
+  const items: CalendarCellDatum[] = []
+
+  dataset.forEach((row, rowIndex) => {
+    const weekday = yLabels[rowIndex] ?? row.name
+    row.values.forEach((value, colIndex) => {
+      if (value === null) return
+      const monday = columnDates[colIndex] ?? ''
+      items.push({
+        week: `w${colIndex}`,
+        weekday,
+        date: monday ? shiftDayKey(monday, rowIndex) : '',
+        count: value
+      })
+    })
+  })
+
+  return items
+})
+
+const heatmapDefinition = computed(() => {
+  const { columns, xLabels, yLabels, maxCount } = grid.value
+  const weekKeys = Array.from({ length: columns }, (_, i) => `w${i}`)
+  const monthLabelMap = new Map<string, string>(
+    weekKeys.map((key, idx) => [key, xLabels[idx] ?? ''])
+  )
+
+  return defineChart({
+    marks: [
+      cell(calendarCells.value, {
+        x: 'week',
+        y: 'weekday',
+        color: 'count',
+        inset: 1.5,
+        radius: 2.5
+      })
+    ],
+    scales: {
+      x: {
+        scale: () => scaleBand().domain(weekKeys).padding(0.08),
+        grid: false,
+        axis: {
+          line: false,
+          ticks: false,
+          tickLabels: {
+            format: (v) => monthLabelMap.get(String(v)) ?? ''
+          }
         }
+      },
+      y: {
+        scale: () => scaleBand().domain(yLabels).padding(0.08),
+        reverse: true,
+        grid: false,
+        axis: {
+          line: false,
+          ticks: false
+        }
+      },
+      color: {
+        scale: scaleLinear,
+        domain: [0, Math.max(1, maxCount)],
+        range: [palette.value.cold, palette.value.hot]
       }
     },
-    title: { text: '' },
-    legend: {
-      show: true,
-      width: 20,
-      fontSize: 9,
-      color: 'currentColor'
+    layout: {
+      margin: { top: 4, right: 4, bottom: 20, left: 26 }
     },
-    tooltip: {
-      show: true,
-      fontSize: 12,
-      color: palette.value.tooltipText,
-      backgroundColor: palette.value.tooltipBg,
-      borderColor: palette.value.tooltipBorder,
-      roundingValue: 0,
-      customFormat: tooltipFormat
-    }
-  }
-}))
-
-/**
- * tooltip 文案。
- */
-function tooltipFormat(params: {
-  datapoint?: VueUiHeatmapDatapoint
-  seriesIndex?: number
-  series?: { temperatures?: VueUiHeatmapDatapoint[] }[]
-}) {
-  const datapoint = params.datapoint
-  if (!datapoint) return ''
-
-  const rowIndex = grid.value.yLabels.indexOf(datapoint.yAxisName ?? '')
-  const column = params.series?.[params.seriesIndex ?? 0]?.temperatures ?? []
-  const columnIndex = column.findIndex((cell) => cell.id === datapoint.id)
-  const monday = grid.value.columnDates[columnIndex] ?? ''
-  const date = monday && rowIndex >= 0 ? shiftDayKey(monday, rowIndex) : ''
-  const count = typeof datapoint.value === 'number' ? datapoint.value : 0
-
-  const heading = t('heatmap.tooltipDate', {
-    date: date || '—',
-    weekday: datapoint.yAxisName ?? ''
+    theme: {
+      background: 'transparent',
+      foreground: palette.value.foreground,
+      muted: palette.value.muted,
+      grid: palette.value.grid,
+      palette: [palette.value.cold, palette.value.hot]
+    },
+    tooltip
   })
-  const label = t('heatmap.tooltipCount', { count })
-
-  return `<div style="line-height:1.6">
-    <div style="font-weight:700">${heading}</div>
-    <div style="display:flex;align-items:center;gap:6px">
-      <span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${datapoint.color}"></span>
-      <span>${label}</span>
-    </div>
-  </div>`
-}
+})
 </script>
-
-<style lang="scss" scoped>
-.update-heatmap {
-  /* 图表里所有 currentColor 都从这里取 */
-  color: var(--ui-text);
-  /* 窄屏时横向滚动，而不是把弹窗撑破 */
-  overflow-x: auto;
-}
-
-.head {
-  margin-bottom: 8px;
-  text-align: center;
-
-  &__title {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--ui-text-strong);
-  }
-
-  &__meta {
-    margin-top: 2px;
-    font-size: 11px;
-    color: var(--ui-text-muted);
-  }
-}
-
-.empty {
-  padding: 12px 0;
-  font-size: 12px;
-  text-align: center;
-  color: var(--ui-text-muted);
-}
-</style>

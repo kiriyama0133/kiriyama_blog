@@ -1,164 +1,168 @@
 <template>
-  <Dialog v-model="isOpen" panel-class="playground-dialog">
-    <div class="pg">
-      <!-- 顶部工具栏：左侧语言选择 + 文件名，右侧重置 / 运行 / 关闭 -->
-      <header class="pg-header">
-        <div class="pg-header__left">
-          <div ref="langDropdownRef" class="lang-select relative">
-            <button
-              type="button"
-              class="lang-select__trigger"
-              :aria-expanded="langMenuOpen"
-              aria-haspopup="listbox"
-              @click="langMenuOpen = !langMenuOpen"
-            >
-              <span class="icon" :style="codeIconStyle" aria-hidden="true" />
-              <span class="lang-select__label">{{ currentLangLabel }}</span>
-              <svg
-                class="lang-select__caret"
-                :class="{ 'lang-select__caret--open': langMenuOpen }"
-                viewBox="0 0 12 12"
-                aria-hidden="true"
-              >
-                <path
-                  d="M2 4.5 6 8.5 10 4.5"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </button>
-
-            <Transition name="td">
-              <div
-                v-if="langMenuOpen"
-                class="lang-select__panel"
-                role="listbox"
+  <Dialog v-model="isOpen" :panel-class="styles['playground-dialog']">
+    <div :class="styles.pg">
+      <!-- 顶部工具栏：左侧语言选择（Ark UI Select） + 文件名，右侧重置 / 运行 / 关闭 -->
+      <header :class="styles['pg-header']">
+        <div :class="styles['pg-header__left']">
+          <Select.Root
+            :collection="languageCollection"
+            :model-value="[language]"
+            :positioning="{ placement: 'bottom-start', gutter: 6 }"
+            :class="styles['lang-select']"
+            @value-change="handleLanguageValueChange"
+          >
+            <Select.Control>
+              <Select.Trigger
+                :class="styles['lang-select__trigger']"
                 :aria-label="t('playground.selectLanguage')"
               >
-                <button
-                  v-for="item in languageOptions"
-                  :key="item.value"
-                  type="button"
-                  role="option"
-                  class="lang-select__item"
-                  :class="{ 'lang-select__item--active': language === item.value }"
-                  :aria-selected="language === item.value"
-                  @click="selectLanguage(item.value)"
-                >
-                  <span>{{ item.label }}</span>
-                  <span v-if="item.badge" class="lang-select__badge">{{ item.badge }}</span>
-                </button>
-              </div>
-            </Transition>
-          </div>
+                <span :class="styles.icon" :style="codeIconStyle" aria-hidden="true" />
+                <span>{{ currentLangLabel }}</span>
+                <svg :class="styles['lang-select__caret']" viewBox="0 0 12 12" aria-hidden="true">
+                  <path
+                    d="M2 4.5 6 8.5 10 4.5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </Select.Trigger>
+            </Select.Control>
 
-          <span v-if="filename" class="pg-filename">{{ filename }}</span>
+            <Teleport to="body">
+              <Select.Positioner :class="styles['lang-select__positioner']">
+                <Select.Content :class="styles['lang-select__panel']">
+                  <Select.Item
+                    v-for="item in languageOptions"
+                    :key="item.value"
+                    :item="item"
+                    :class="styles['lang-select__item']"
+                  >
+                    <Select.ItemText>{{ item.label }}</Select.ItemText>
+                    <span v-if="item.badge" :class="styles['lang-select__badge']">
+                      {{ item.badge }}
+                    </span>
+                  </Select.Item>
+                </Select.Content>
+              </Select.Positioner>
+            </Teleport>
+          </Select.Root>
+
+          <span v-if="filename" :class="styles['pg-filename']">{{ filename }}</span>
         </div>
 
-        <div class="pg-header__actions">
+        <div :class="styles['pg-header__actions']">
           <button
             type="button"
-            class="btn pg-btn"
+            class="btn"
+            :class="styles['pg-btn']"
             :title="t('playground.reset')"
             :aria-label="t('playground.reset')"
             @click="handleReset"
           >
-            <span class="icon" :style="restartIconStyle" aria-hidden="true" />
-            <span class="pg-btn__label">{{ t('playground.reset') }}</span>
+            <span :class="styles.icon" :style="restartIconStyle" aria-hidden="true" />
+            <span :class="styles['pg-btn__label']">{{ t('playground.reset') }}</span>
           </button>
 
           <button
             type="button"
-            class="btn pg-btn pg-btn--run"
+            class="btn"
+            :class="[styles['pg-btn'], styles['pg-btn--run']]"
             :disabled="running"
             :title="t('playground.runShortcut')"
             :aria-label="t('playground.run')"
             @click="handleRun"
           >
-            <span class="icon" :style="playIconStyle" aria-hidden="true" />
-            <span class="pg-btn__label">{{
+            <span :class="styles.icon" :style="playIconStyle" aria-hidden="true" />
+            <span :class="styles['pg-btn__label']">{{
               running ? t('playground.running') : t('playground.run')
             }}</span>
           </button>
 
           <button
             type="button"
-            class="btn pg-btn pg-btn--icon"
+            class="btn"
+            :class="[styles['pg-btn'], styles['pg-btn--icon']]"
             :title="t('playground.close')"
             :aria-label="t('playground.close')"
             @click="closePlayground"
           >
-            <span class="icon" :style="closeIconStyle" aria-hidden="true" />
+            <span :class="styles.icon" :style="closeIconStyle" aria-hidden="true" />
           </button>
         </div>
       </header>
 
-      <!-- 主体分栏：左侧 Monaco IDE 区域（Web 模式下带 HTML/CSS/JS Tab），右侧 iframe 预览或控制台输出 -->
-      <div class="pg-body">
-        <section class="pg-editor-pane" :aria-label="t('playground.editorAria')">
+      <!-- 主体分栏：左侧 Monaco IDE 区域（Web 模式下带 Ark UI Tabs），右侧 iframe 预览或控制台输出 -->
+      <div :class="styles['pg-body']">
+        <section :class="styles['pg-editor-pane']" :aria-label="t('playground.editorAria')">
           <!-- Web 模式专属顶部 HTML / CSS / JS 标签栏 -->
-          <div v-if="isWebMode" class="pg-web-tabs" role="tablist">
-            <button
-              v-for="tab in webTabOptions"
-              :key="tab.value"
-              type="button"
-              role="tab"
-              class="pg-web-tab"
-              :class="{ 'pg-web-tab--active': activeWebTab === tab.value }"
-              :aria-selected="activeWebTab === tab.value"
-              @click="handleSelectWebTab(tab.value)"
-            >
-              <span class="pg-web-tab__ext" :class="`pg-web-tab__ext--${tab.value}`">{{
-                tab.badge
-              }}</span>
-              <span>{{ tab.label }}</span>
-              <span v-if="hasWebTabContent(tab.value)" class="pg-web-tab__dot" aria-hidden="true" />
-            </button>
-          </div>
+          <Tabs.Root
+            v-if="isWebMode"
+            :model-value="activeWebTab"
+            :class="styles['pg-web-tabs-root']"
+            @value-change="handleWebTabValueChange"
+          >
+            <Tabs.List :class="styles['pg-web-tabs']">
+              <Tabs.Trigger
+                v-for="tab in webTabOptions"
+                :key="tab.value"
+                :value="tab.value"
+                :class="styles['pg-web-tab']"
+              >
+                <span :class="styles['pg-web-tab__ext']">{{ tab.badge }}</span>
+                <span>{{ tab.label }}</span>
+                <span
+                  v-if="hasWebTabContent(tab.value)"
+                  :class="styles['pg-web-tab__dot']"
+                  aria-hidden="true"
+                />
+              </Tabs.Trigger>
+            </Tabs.List>
+          </Tabs.Root>
 
-          <div class="pg-editor-wrap">
-            <div v-if="editorLoading" class="pg-editor-loading">
+          <div :class="styles['pg-editor-wrap']">
+            <div v-if="editorLoading" :class="styles['pg-editor-loading']">
               <SpinCircle />
             </div>
-            <div ref="editorContainerRef" class="pg-editor-host" />
+            <div ref="editorContainerRef" :class="styles['pg-editor-host']" />
           </div>
         </section>
 
-        <!-- 右侧：Web 模式下为实时 iframe 预览 + 底部可折叠控制台；其他语言为纯控制台输出 -->
-        <section class="pg-output-pane" :aria-label="t('playground.outputAria')">
-          <template v-if="isWebMode">
-            <div class="pg-output-header">
-              <div class="pg-output-header__meta">
-                <span class="pg-output-title">{{ t('playground.preview') }}</span>
-                <span class="pg-duration">HTML / CSS / JS</span>
+        <!-- 右侧：Web 模式下为实时 iframe 预览 + 底部可折叠 Console（Ark UI Collapsible）；其他语言为纯控制台输出 -->
+        <section :class="styles['pg-output-pane']" :aria-label="t('playground.outputAria')">
+          <Collapsible.Root
+            v-if="isWebMode"
+            v-model:open="webConsoleOpen"
+            :class="styles['pg-web-collapsible']"
+          >
+            <div :class="styles['pg-output-header']">
+              <div :class="styles['pg-output-header__meta']">
+                <span :class="styles['pg-output-title']">{{ t('playground.preview') }}</span>
+                <span :class="styles['pg-duration']">HTML / CSS / JS</span>
               </div>
 
-              <div class="pg-output-header__right">
-                <button
-                  type="button"
-                  class="pg-console-toggle"
-                  :class="{ 'pg-console-toggle--active': webConsoleOpen }"
-                  @click="webConsoleOpen = !webConsoleOpen"
-                >
+              <div :class="styles['pg-output-header__right']">
+                <Collapsible.Trigger :class="styles['pg-console-toggle']">
                   <span>{{ t('playground.console') }}</span>
                   <span
                     v-if="logs.length || errorMsg"
-                    class="pg-console-badge"
-                    :class="{ 'pg-console-badge--error': Boolean(errorMsg) }"
+                    :class="[
+                      styles['pg-console-badge'],
+                      { [styles['pg-console-badge--error']]: Boolean(errorMsg) }
+                    ]"
                   >
                     {{ errorMsg ? '!' : logs.length }}
                   </span>
-                </button>
+                </Collapsible.Trigger>
               </div>
             </div>
 
-            <div class="pg-preview-stage">
+            <div :class="styles['pg-preview-stage']">
               <iframe
                 ref="previewIframeRef"
-                class="pg-preview-iframe"
+                :class="styles['pg-preview-iframe']"
                 title="Playground Web Preview"
                 sandbox="allow-scripts allow-modals"
                 :srcdoc="iframeSrcDoc"
@@ -166,79 +170,77 @@
             </div>
 
             <!-- Web 模式底部可折叠 Console 抽屉 -->
-            <div v-if="webConsoleOpen" class="pg-web-console">
-              <div class="pg-output-header pg-web-console__header">
-                <span class="pg-output-title">{{ t('playground.console') }}</span>
+            <Collapsible.Content :class="styles['pg-web-console']">
+              <div :class="[styles['pg-output-header'], styles['pg-web-console__header']]">
+                <span :class="styles['pg-output-title']">{{ t('playground.console') }}</span>
                 <button
                   type="button"
-                  class="pg-clear-btn"
+                  :class="styles['pg-clear-btn']"
                   :title="t('playground.clear')"
                   :aria-label="t('playground.clear')"
                   @click="clearOutput"
                 >
-                  <span class="icon" :style="trashIconStyle" aria-hidden="true" />
-                  <span class="pg-clear-btn__label">{{ t('playground.clear') }}</span>
+                  <span :class="styles.icon" :style="trashIconStyle" aria-hidden="true" />
+                  <span :class="styles['pg-clear-btn__label']">{{ t('playground.clear') }}</span>
                 </button>
               </div>
 
-              <div class="pg-output-body pg-web-console__body">
-                <p v-if="!logs.length && !errorMsg" class="pg-output-empty">
+              <div :class="[styles['pg-output-body'], styles['pg-web-console__body']]">
+                <p v-if="!logs.length && !errorMsg" :class="styles['pg-output-empty']">
                   {{ t('playground.emptyOutput') }}
                 </p>
 
                 <div
                   v-for="(entry, idx) in logs"
                   :key="idx"
-                  class="pg-log-item"
-                  :class="`pg-log-item--${entry.level}`"
+                  :class="[styles['pg-log-item'], styles[`pg-log-item--${entry.level}`]]"
                 >
-                  <pre class="pg-log-text">{{ entry.text }}</pre>
+                  <pre :class="styles['pg-log-text']">{{ entry.text }}</pre>
                 </div>
 
-                <div v-if="errorMsg" class="pg-log-item pg-log-item--error">
-                  <pre class="pg-log-text">{{ errorMsg }}</pre>
+                <div v-if="errorMsg" :class="[styles['pg-log-item'], styles['pg-log-item--error']]">
+                  <pre :class="styles['pg-log-text']">{{ errorMsg }}</pre>
                 </div>
               </div>
-            </div>
-          </template>
+            </Collapsible.Content>
+          </Collapsible.Root>
 
           <template v-else>
-            <div class="pg-output-header">
-              <div class="pg-output-header__meta">
-                <span class="pg-output-title">{{ t('playground.output') }}</span>
-                <span v-if="lastDurationMs !== null" class="pg-duration">
+            <div :class="styles['pg-output-header']">
+              <div :class="styles['pg-output-header__meta']">
+                <span :class="styles['pg-output-title']">{{ t('playground.output') }}</span>
+                <span v-if="lastDurationMs !== null" :class="styles['pg-duration']">
                   {{ lastDurationMs }} ms
                 </span>
               </div>
 
               <button
                 type="button"
-                class="pg-clear-btn"
+                :class="styles['pg-clear-btn']"
                 :title="t('playground.clear')"
                 :aria-label="t('playground.clear')"
                 @click="clearOutput"
               >
-                <span class="icon" :style="trashIconStyle" aria-hidden="true" />
-                <span class="pg-clear-btn__label">{{ t('playground.clear') }}</span>
+                <span :class="styles.icon" :style="trashIconStyle" aria-hidden="true" />
+                <span :class="styles['pg-clear-btn__label']">{{ t('playground.clear') }}</span>
               </button>
             </div>
 
-            <div class="pg-output-body">
-              <p v-if="!logs.length && !errorMsg && !running" class="pg-output-empty">
+            <div :class="styles['pg-output-body']">
+              <p v-if="!logs.length && !errorMsg && !running" :class="styles['pg-output-empty']">
                 {{ t('playground.emptyOutput') }}
               </p>
 
               <div
                 v-for="(entry, idx) in logs"
                 :key="idx"
-                class="pg-log-item"
-                :class="`pg-log-item--${entry.level}`"
+                :class="[styles['pg-log-item'], styles[`pg-log-item--${entry.level}`]]"
               >
-                <pre class="pg-log-text">{{ entry.text }}</pre>
+                <pre :class="styles['pg-log-text']">{{ entry.text }}</pre>
               </div>
 
-              <div v-if="errorMsg" class="pg-log-item pg-log-item--error">
-                <pre class="pg-log-text">{{ errorMsg }}</pre>
+              <div v-if="errorMsg" :class="[styles['pg-log-item'], styles['pg-log-item--error']]">
+                <pre :class="styles['pg-log-text']">{{ errorMsg }}</pre>
               </div>
             </div>
           </template>
@@ -250,7 +252,10 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
-import { onClickOutside } from '@vueuse/core'
+import { Select, createListCollection } from '@ark-ui/vue/select'
+import { Tabs } from '@ark-ui/vue/tabs'
+import { Collapsible } from '@ark-ui/vue/collapsible'
+import styles from '~~/.storybook/modules/PlaygroundDialog.module.scss'
 import type { PlaygroundLanguage, WebFiles, WebTab } from '~/composables/usePlayground'
 import { usePlayground } from '~/composables/usePlayground'
 import { DEFAULT_LANGUAGE_SNIPPETS } from '~/stores/playground'
@@ -287,12 +292,6 @@ const {
   closePlayground
 } = usePlayground()
 
-const langDropdownRef = ref<HTMLElement | null>(null)
-const langMenuOpen = ref(false)
-onClickOutside(langDropdownRef, () => {
-  langMenuOpen.value = false
-})
-
 const languageOptions: Array<{ value: PlaygroundLanguage; label: string; badge?: string }> = [
   { value: 'html', label: 'Web (HTML/CSS/JS)', badge: 'DOM' },
   { value: 'typescript', label: 'TypeScript', badge: 'TS' },
@@ -301,6 +300,19 @@ const languageOptions: Array<{ value: PlaygroundLanguage; label: string; badge?:
   { value: 'c', label: 'C (Clang)', badge: 'WASM' },
   { value: 'cpp', label: 'C++ (Clang)', badge: 'WASM' }
 ]
+
+const languageCollection = createListCollection({ items: languageOptions })
+
+function handleLanguageValueChange(details: { value: string[] }) {
+  const next = details.value[0] as PlaygroundLanguage | undefined
+  if (next) {
+    language.value = next
+  }
+}
+
+function handleWebTabValueChange(details: { value: string }) {
+  handleSelectWebTab(details.value as WebTab)
+}
 
 const webTabOptions: Array<{ value: WebTab; label: string; badge: string }> = [
   { value: 'html', label: 'index.html', badge: 'HTML' },
@@ -807,7 +819,6 @@ watch(isOpen, async (open) => {
       ensureClangCompiler(language.value).catch(() => {})
     }
   } else {
-    langMenuOpen.value = false
     disposeEditor()
   }
 })
@@ -877,11 +888,6 @@ watch(language, (newLang, oldLang) => {
   }
 })
 
-function selectLanguage(lang: PlaygroundLanguage) {
-  language.value = lang
-  langMenuOpen.value = false
-}
-
 function handleReset() {
   resetCode()
   if (language.value === 'html') {
@@ -937,499 +943,3 @@ onBeforeUnmount(() => {
   disposeEditor()
 })
 </script>
-
-<style lang="scss" scoped>
-/* 覆盖父组件 Dialog 的默认小卡片尺寸，变成宽屏双栏 Playground 面板 */
-:global(.dialog.playground-dialog) {
-  width: min(1140px, 94vw);
-  height: min(720px, 86vh);
-  max-height: 88vh;
-  padding: 0;
-  overflow: hidden;
-  background-color: var(--ui-canvas);
-  border: 1px solid var(--ui-line);
-  border-radius: 0.875rem;
-  box-shadow: 0 24px 48px -12px rgb(0 0 0 / 0.45);
-}
-
-.pg {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-  color: var(--ui-text);
-}
-
-.pg-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.625rem 1rem;
-  background-color: var(--ui-canvas);
-  border-bottom: 1px solid var(--ui-line);
-  flex-shrink: 0;
-}
-
-.pg-header__left {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-width: 0;
-}
-
-.pg-filename {
-  font-size: 0.8125rem;
-  color: var(--ui-text-muted);
-  font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pg-header__actions {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-/* 语言选择下拉框（全部走 main.css 的 --ui-menu* 变量，随 .dark 自动切换） */
-.lang-select__trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  height: 2.25rem;
-  padding: 0 0.75rem;
-  border-radius: 0.75rem;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  cursor: pointer;
-  border: 1px solid var(--ui-menu-border);
-  background-color: var(--ui-menu);
-  color: var(--ui-text);
-  transition:
-    background-color 0.18s,
-    border-color 0.18s;
-
-  &:hover {
-    background-color: var(--ui-menu-hover);
-  }
-}
-
-.lang-select__caret {
-  width: 0.75rem;
-  height: 0.75rem;
-  transition: transform 0.18s ease;
-}
-
-.lang-select__caret--open {
-  transform: rotate(180deg);
-}
-
-.lang-select__panel {
-  position: absolute;
-  left: 0;
-  top: 100%;
-  z-index: 60;
-  margin-top: 0.375rem;
-  width: 12.75rem;
-  padding: 0.375rem;
-  border-radius: 0.875rem;
-  border: 1px solid var(--ui-menu-border);
-  background-color: var(--ui-menu);
-  box-shadow: 0 12px 28px -8px rgb(0 0 0 / 0.25);
-}
-
-.lang-select__item {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.4rem 0.6rem;
-  border-radius: 0.5rem;
-  font-size: 0.8125rem;
-  color: var(--ui-text);
-  cursor: pointer;
-  transition: background-color 0.15s;
-
-  &:hover {
-    background-color: var(--ui-menu-hover);
-  }
-}
-
-.lang-select__item--active {
-  background-color: var(--ui-surface);
-  color: var(--ui-text-strong);
-  font-weight: 600;
-}
-
-.lang-select__badge {
-  font-size: 0.6875rem;
-  padding: 0.1rem 0.35rem;
-  border-radius: 0.375rem;
-  background-color: var(--ui-line);
-  color: var(--ui-accent);
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-}
-
-/* 顶部动作按钮 */
-.pg-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.375rem;
-  height: 2.25rem;
-  padding: 0 0.85rem;
-  font-size: 0.8125rem;
-  border-radius: 0.75rem;
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-}
-
-.pg-btn--run {
-  color: var(--ui-text-strong);
-  font-weight: 600;
-}
-
-.pg-btn--icon {
-  padding: 0 0.6rem;
-}
-
-/* 统一单色 SVG mask 图标 */
-.icon {
-  display: inline-block;
-  flex-shrink: 0;
-  width: 1rem;
-  height: 1rem;
-  background-color: currentColor;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
-  -webkit-mask-size: contain;
-  mask-size: contain;
-}
-
-/* 主体左右分栏 */
-.pg-body {
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  flex: 1;
-  min-height: 0;
-}
-
-.pg-editor-pane {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-  background-color: var(--ui-code-bg);
-  border-right: 1px solid var(--ui-line);
-}
-
-/* Web 模式左侧上方的 HTML / CSS / JS Tab 栏 */
-.pg-web-tabs {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.35rem 0.65rem 0;
-  background-color: var(--ui-surface);
-  border-bottom: 1px solid var(--ui-line);
-  flex-shrink: 0;
-}
-
-.pg-web-tab {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.4rem 0.75rem;
-  border-radius: 0.5rem 0.5rem 0 0;
-  border: 1px solid transparent;
-  border-bottom: none;
-  font-size: 0.78rem;
-  font-weight: 500;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  color: var(--ui-text-muted);
-  background-color: transparent;
-  cursor: pointer;
-  transition:
-    color 0.15s,
-    background-color 0.15s;
-
-  &:hover {
-    color: var(--ui-text-strong);
-    background-color: var(--ui-canvas);
-  }
-}
-
-.pg-web-tab--active {
-  color: var(--ui-text-strong);
-  font-weight: 600;
-  background-color: var(--ui-code-bg);
-  border-color: var(--ui-line);
-  margin-bottom: -1px;
-  padding-bottom: calc(0.4rem + 1px);
-}
-
-.pg-web-tab__ext {
-  font-size: 0.65rem;
-  font-weight: 700;
-  padding: 0.05rem 0.3rem;
-  border-radius: 0.25rem;
-  background-color: var(--ui-canvas);
-  color: var(--ui-accent);
-}
-
-.pg-web-tab__dot {
-  width: 0.375rem;
-  height: 0.375rem;
-  border-radius: 999px;
-  background-color: var(--ui-accent);
-  opacity: 0.75;
-}
-
-.pg-editor-wrap {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-}
-
-.pg-editor-host {
-  width: 100%;
-  height: 100%;
-}
-
-.pg-editor-loading {
-  position: absolute;
-  inset: 0;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: inherit;
-}
-
-/* 右侧预览与控制台输出区 */
-.pg-output-pane {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-  background-color: var(--ui-surface);
-}
-
-.pg-output-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.5rem 0.875rem;
-  border-bottom: 1px solid var(--ui-line);
-  flex-shrink: 0;
-}
-
-.pg-output-header__meta {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.pg-output-header__right {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.pg-output-title {
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--ui-text-muted);
-}
-
-.pg-duration {
-  font-size: 0.75rem;
-  padding: 0.05rem 0.4rem;
-  border-radius: 0.375rem;
-  background-color: var(--ui-canvas);
-  color: var(--ui-accent);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Web 预览 iframe 容器 */
-.pg-preview-stage {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  background-color: #ffffff;
-}
-
-.pg-preview-iframe {
-  width: 100%;
-  height: 100%;
-  border: none;
-  display: block;
-  background-color: #ffffff;
-}
-
-.pg-console-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.22rem 0.55rem;
-  border-radius: 0.5rem;
-  border: 1px solid var(--ui-line);
-  background-color: var(--ui-canvas);
-  color: var(--ui-text-muted);
-  font-size: 0.75rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    color 0.15s,
-    border-color 0.15s,
-    background-color 0.15s;
-
-  &:hover,
-  &--active {
-    color: var(--ui-text-strong);
-    border-color: var(--ui-accent);
-  }
-}
-
-.pg-console-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.1rem;
-  height: 1.1rem;
-  padding: 0 0.28rem;
-  border-radius: 999px;
-  font-size: 0.68rem;
-  font-weight: 700;
-  background-color: var(--ui-surface);
-  color: var(--ui-accent);
-
-  &--error {
-    background-color: rgb(229 72 77 / 0.16);
-    color: var(--ui-wrong);
-  }
-}
-
-/* Web 模式底部可折叠 Console 抽屉 */
-.pg-web-console {
-  display: flex;
-  flex-direction: column;
-  height: 36%;
-  min-height: 130px;
-  max-height: 240px;
-  border-top: 1px solid var(--ui-line);
-  background-color: var(--ui-surface);
-}
-
-.pg-web-console__header {
-  padding: 0.35rem 0.875rem;
-}
-
-.pg-web-console__body {
-  padding: 0.5rem 0.875rem;
-}
-
-.pg-clear-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.25rem 0.5rem;
-  border-radius: 0.5rem;
-  font-size: 0.75rem;
-  color: var(--ui-text-muted);
-  cursor: pointer;
-  transition:
-    color 0.15s,
-    background-color 0.15s;
-
-  &:hover {
-    color: var(--ui-text-strong);
-    background-color: var(--ui-canvas);
-  }
-}
-
-.pg-output-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 0.75rem 0.875rem;
-  font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, monospace;
-  font-size: 0.8125rem;
-  line-height: 1.55;
-}
-
-.pg-output-empty {
-  color: var(--ui-text-muted);
-  font-size: 0.8125rem;
-  font-style: italic;
-}
-
-.pg-log-item {
-  padding: 0.35rem 0.5rem;
-  border-bottom: 1px dashed var(--ui-line);
-
-  &:last-child {
-    border-bottom: none;
-  }
-}
-
-.pg-log-item--warn {
-  color: var(--ui-accent);
-}
-
-.pg-log-item--error {
-  color: var(--ui-wrong);
-  background-color: rgb(229 72 77 / 0.08);
-  border-radius: 0.375rem;
-  border-bottom: none;
-  margin-top: 0.25rem;
-}
-
-.pg-log-text {
-  margin: 0;
-  white-space: pre-wrap;
-  word-break: break-word;
-  font-family: inherit;
-}
-
-/* 响应式：窄屏改为上下分栏，按钮收起文字只留 SVG 图标 */
-@media (width < 768px) {
-  .pg-body {
-    grid-template-columns: 1fr;
-    grid-template-rows: 1.15fr 0.85fr;
-  }
-
-  .pg-editor-pane {
-    border-right: none;
-    border-bottom: 1px solid var(--ui-line);
-  }
-
-  .pg-btn__label,
-  .pg-clear-btn__label,
-  .pg-filename {
-    display: none;
-  }
-}
-
-.td-enter-active,
-.td-leave-active {
-  transition:
-    opacity 0.16s ease,
-    transform 0.16s ease;
-}
-
-.td-enter-from,
-.td-leave-to {
-  opacity: 0;
-  transform: translateY(-4px) scale(0.98);
-}
-</style>

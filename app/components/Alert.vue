@@ -1,10 +1,12 @@
 <template>
-  <div class="alert" :style="{ 'border-color': color }">
+  <div :class="styles.alert" :style="{ 'border-color': color }">
     <slot />
   </div>
 </template>
 
 <script setup lang="ts">
+import styles from '~~/.storybook/modules/Alert.module.scss'
+
 const { color } = defineProps({
   color: {
     type: String,
@@ -12,25 +14,3 @@ const { color } = defineProps({
   }
 })
 </script>
-
-<style scoped>
-.alert {
-  display: flex;
-  align-items: center;
-  padding: 1rem;
-  border: 2px solid;
-  border-radius: 0.5rem;
-  /* 亮色纯白 → 暗色冷紫面（--ui-* 在 main.css 里跟着 .dark 自己翻） */
-  background-color: var(--ui-alert-bg);
-  color: var(--ui-text);
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.alert:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
-}
-</style>

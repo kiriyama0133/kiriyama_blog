@@ -1,0 +1,22 @@
+.fan {
+  height: min(100vh, 34rem);
+}
+
+.doc-link {
+  width: 8rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.15rem;
+  text-decoration: none;
+  box-shadow: 0 0 0 0 transparent;
+}
+
+.doc-link--front {
+  box-shadow: 0 6px 18px -8px rgb(0 0 0 / 0.35);
+}
+
+.doc-link--active {
+  font-weight: 600;
+}

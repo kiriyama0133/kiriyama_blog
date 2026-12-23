@@ -1,0 +1,96 @@
+.dropdown {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.caret {
+  transition: transform 0.18s ease;
+}
+
+.trigger[data-state='open'] .caret {
+  transform: rotate(180deg);
+}
+
+// 窄屏收成纯图标，跟 Search 的响应式行为对齐
+@media (width < 640px) {
+  .label {
+    display: none;
+  }
+}
+
+.positioner {
+  z-index: 60;
+}
+
+.panel {
+  width: 13rem;
+  border-radius: 1rem;
+  border: 1px solid var(--ui-menu-border);
+  background-color: var(--ui-menu);
+  padding: 0.375rem;
+  box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.15);
+  outline: none;
+
+  &[data-state='open'] {
+    animation: td-in 0.16s ease forwards;
+  }
+
+  &[data-state='closed'] {
+    animation: td-out 0.14s ease forwards;
+  }
+}
+
+.item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.5rem;
+  border-radius: 0.75rem;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    background-color 0.18s,
+    color 0.18s;
+}
+
+.box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: 0.375rem;
+  font-size: 10px;
+  line-height: 1;
+  transition: all 0.18s;
+}
+
+.count {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes td-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes td-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}

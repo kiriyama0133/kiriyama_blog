@@ -1,0 +1,89 @@
+/* 两张图之间拉一条分隔线 */
+.chart-dialog > :last-child {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--ui-line);
+}
+
+.category-section {
+  color: var(--ui-text);
+}
+
+.category-title {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--ui-text-strong);
+}
+
+.bar-wrap {
+  width: 100%;
+  min-height: 36px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 14px;
+  margin-top: 14px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ui-text);
+}
+
+.legend-dot {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+
+.legend-name {
+  font-weight: 500;
+}
+
+.legend-meta {
+  color: var(--ui-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tooltip-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--ui-line);
+  background-color: var(--ui-alert-bg);
+  color: var(--ui-text);
+  font-size: 12px;
+  line-height: 1.5;
+  box-shadow: 0 8px 20px -10px rgb(0 0 0 / 0.35);
+}
+
+.tooltip-dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.tooltip-name {
+  font-weight: 700;
+  color: var(--ui-text-strong);
+}
+
+.tooltip-value {
+  color: var(--ui-text-muted);
+  font-variant-numeric: tabular-nums;
+}

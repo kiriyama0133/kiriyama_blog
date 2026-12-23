@@ -21,9 +21,16 @@
 <script setup lang="ts" generic="T">
 import { computed, ref, watchEffect } from 'vue'
 import type { Ref } from 'vue'
-import { useElementSize, useScroll, useVirtualList, useWindowScroll, useWindowSize } from '@vueuse/core'
+import {
+  useElementSize,
+  useScroll,
+  useVirtualList,
+  useWindowScroll,
+  useWindowSize
+} from '@vueuse/core'
 import { useFanArc } from '~/composables/useFanArc'
 import type { FanOrientation } from '~/composables/useFanArc'
+import styles from '~~/.storybook/modules/FanVirtualList.module.scss'
 
 type Driver = 'self' | 'window'
 /** 轨道末尾留白：'auto' = window 模式补一个容器高；'container' = 总是补；数字 = 补这么多 px */
@@ -63,8 +70,8 @@ const props = withDefaults(
     fade: 0.85,
     driver: 'self',
     windowSpan: 0,
-    endPadding: 'auto',
-  },
+    endPadding: 'auto'
+  }
 )
 
 const root = ref<HTMLElement | null>(null)
@@ -78,8 +85,8 @@ const { list, containerProps, wrapperProps, scrollTo } = useVirtualList(
   {
     itemHeight: () => props.itemHeight,
     // 窗口必须比可见角度范围更宽，否则弧上的条目会被提前卸掉
-    overscan: Math.ceil(props.maxAngle / stepDeg.value) + 3,
-  },
+    overscan: Math.ceil(props.maxAngle / stepDeg.value) + 3
+  }
 )
 
 const scrollerRef = containerProps.ref as Ref<HTMLElement | null>
@@ -102,7 +109,7 @@ const pageProgress = computed(() => {
 
 /** 整程页面对应列表里的多少个条目（0 = 整份列表） */
 const span = computed(() =>
-  props.windowSpan > 0 ? props.windowSpan : Math.max(0, props.items.length - 1),
+  props.windowSpan > 0 ? props.windowSpan : Math.max(0, props.items.length - 1)
 )
 
 /** 由页面进度直接换算出的「前位」索引 —— 绝对值，不是增量 */
@@ -110,12 +117,12 @@ const windowIndex = computed(() => pageProgress.value * span.value)
 
 /** 唯一的「前位」来源 */
 const progress = computed(() =>
-  props.driver === 'window' ? windowIndex.value : scrollTop.value / props.itemHeight,
+  props.driver === 'window' ? windowIndex.value : scrollTop.value / props.itemHeight
 )
 
 const anchorPx = computed(() => ({
   x: props.anchorX * boxW.value,
-  y: props.anchorY * boxH.value,
+  y: props.anchorY * boxH.value
 }))
 
 /** 几何全部交给 composable —— 这里只管轨道 */
@@ -127,7 +134,7 @@ const arc = useFanArc({
   orientation: () => props.orientation,
   anchorX: () => anchorPx.value.x,
   anchorY: () => anchorPx.value.y,
-  fade: () => props.fade,
+  fade: () => props.fade
 })
 
 /**
@@ -161,8 +168,8 @@ const scrollerProps = computed(() => {
     style: {
       ...base,
       overflowY: windowed ? 'hidden' : 'auto',
-      overscrollBehavior: windowed ? 'auto' : 'contain',
-    },
+      overscrollBehavior: windowed ? 'auto' : 'contain'
+    }
   }
 })
 
@@ -198,19 +205,19 @@ defineExpose({
   pageProgress,
   windowIndex,
   stepDeg: arc.stepDeg,
-  scrollTop,
+  scrollTop
 })
 </script>
 
 <template>
-  <div ref="root" class="fan-list" :data-driver="driver">
-    <div v-bind="scrollerProps" class="fan-list__scroller">
+  <div ref="root" :class="styles['fan-list']" :data-driver="driver">
+    <div v-bind="scrollerProps" :class="styles['fan-list__scroller']">
       <!-- 视觉层：sticky 钉在滚动视口上，条目用 transform 摆到弧上 -->
-      <div class="fan-list__stage" :style="{ height: `${boxH}px` }">
+      <div :class="styles['fan-list__stage']" :style="{ height: `${boxH}px` }">
         <div
           v-for="entry in list"
           :key="entry.index"
-          class="fan-list__item"
+          :class="styles['fan-list__item']"
           :style="arc.itemStyle(entry.index)"
         >
           <slot
@@ -228,47 +235,9 @@ defineExpose({
       -->
       <div
         v-if="endPadding > 0"
-        class="fan-list__tail"
+        :class="styles['fan-list__tail']"
         :style="{ height: `${endPadding}px` }"
       />
     </div>
   </div>
 </template>
-
-<style lang="scss" scoped>
-.fan-list {
-  position: relative;
-  width: 100%;
-  height: 100%;
-}
-
-.fan-list__scroller {
-  height: 100%;
-  overflow-y: auto;
-  // overscroll-behavior 交给 scrollerProps 内联控制（见脚本里的注释：window 模式必须放开）
-  scrollbar-width: none;
-  &::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-.fan-list__stage {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  // overflow:hidden 有两个作用：裁掉飞出去的条目，
-  // 并阻止它们扩大滚动容器的 scrollable overflow（否则会滚不到头）
-  overflow: hidden;
-}
-
-.fan-list__item {
-  position: absolute;
-  top: 0;
-  left: 0;
-  will-change: transform;
-}
-
-.fan-list__tail {
-  pointer-events: none;
-}
-</style>

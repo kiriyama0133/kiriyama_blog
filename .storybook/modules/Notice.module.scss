@@ -1,0 +1,34 @@
+.group {
+  z-index: 60 !important;
+  pointer-events: none;
+}
+
+.toast {
+  padding: 0.4rem 0.9rem;
+  border-radius: 0.5rem;
+  /* 亮色：深底浅字；暗色：浅底深字（见 main.css 的 .dark --ui-*） */
+  background-color: var(--ui-toast-bg);
+  color: var(--ui-toast-text);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 10px 24px -14px rgb(0 0 0 / 0.5);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+
+  &[data-state='open'] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  &[data-state='closed'] {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+}
+
+.description {
+  margin: 0;
+}

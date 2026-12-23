@@ -1,28 +1,35 @@
+import { createToaster } from '@ark-ui/vue/toast'
+
+/**
+ * 全站唯一的 Ark UI Toaster 实例（底部居中轻提示）。
+ */
+export const noticeToaster = createToaster({
+  placement: 'bottom',
+  overlap: true,
+  gap: 8,
+  duration: 2000,
+  offsets: '4.5rem'
+})
+
 /**
  * 轻提示（toast）。
  */
 export function useNotice() {
   const message = useState('notice-message', () => '')
 
-  /** 提示停留时长（ms） */
-  const duration = 2000
-
-  let timer: ReturnType<typeof setTimeout> | undefined
-
   function notify(text: string) {
     message.value = text
-    clearTimeout(timer)
-    timer = setTimeout(() => {
-      message.value = ''
-      timer = undefined
-    }, duration)
+    noticeToaster.dismiss()
+    noticeToaster.create({
+      description: text,
+      duration: 2000
+    })
   }
 
   function clear() {
-    clearTimeout(timer)
-    timer = undefined
     message.value = ''
+    noticeToaster.dismiss()
   }
 
-  return { message, notify, clear }
+  return { message, toaster: noticeToaster, notify, clear }
 }

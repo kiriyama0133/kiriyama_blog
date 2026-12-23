@@ -15,7 +15,7 @@ export interface UseUpdateHeatmapOptions {
  * 更新热力图的响应式数据源。
  *
  * 只负责「store 里的笔记 → 热力图矩阵」这一段，不含任何图表样式：
- * 组件拿到的 `grid` 直接喂给 `VueUiHeatmap` 的 `dataset`。
+ * 组件拿到的 `grid` 拍平后喂给 TanStack Charts 的 `cell` 标记。
  */
 export function useUpdateHeatmap(options: UseUpdateHeatmapOptions = {}) {
   const store = useContentStore()

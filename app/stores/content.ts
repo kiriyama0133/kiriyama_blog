@@ -138,7 +138,7 @@ export const useContentStore = defineStore('content', () => {
   })
 
   /**
-   * 图表直接消费的数据集：`vue-data-ui` 的 `VueUiSparkStackbar` 的 dataset 形状。
+   * 图表直接消费的数据集（`ChartDialog` 分类统计图消费）。
    * 放 store 里，组件写成 `store.chartDataset` 即可，不用再自己 map / 转换。
    */
   const chartDataset = computed<ChartDatum[]>(() =>

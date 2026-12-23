@@ -12,9 +12,18 @@ const { pageTitle } = useSiteMeta()
 
 // 内容库里的 path 是解码原文且无尾斜杠，route.path 可能两者都不是
 const contentPath = canonicalPath(route.path)
+const contentApiUrl = encodeURI(`/api/content/pages${contentPath}.json`)
 
-const { data: page } = await useAsyncData('page-' + contentPath, () =>
-  queryCollection('content').path(contentPath).first()
+if (import.meta.prerender) {
+  prerenderRoutes(contentApiUrl)
+}
+
+const { data: page } = await useAsyncData(
+  'page-' + contentPath,
+  () => $fetch<Record<string, unknown>>(contentApiUrl),
+  {
+    getCachedData: (key, nuxtApp) => nuxtApp.payload.data[key] ?? nuxtApp.static.data[key]
+  }
 )
 
 if (!page.value) {

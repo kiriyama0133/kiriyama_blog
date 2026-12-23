@@ -1,0 +1,81 @@
+.update-heatmap {
+  /* 图表里所有 currentColor 都从这里取 */
+  color: var(--ui-text);
+  /* 窄屏时横向滚动，而不是把弹窗撑破 */
+  overflow-x: auto;
+}
+
+.head {
+  margin-bottom: 10px;
+  text-align: center;
+
+  &__title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ui-text-strong);
+  }
+
+  &__meta {
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--ui-text-muted);
+  }
+}
+
+.chart-wrap {
+  margin: 0 auto;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 10px;
+  color: var(--ui-text-muted);
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.tooltip-card {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--ui-line);
+  background-color: var(--ui-alert-bg);
+  color: var(--ui-text);
+  font-size: 12px;
+  line-height: 1.6;
+  box-shadow: 0 8px 20px -10px rgb(0 0 0 / 0.35);
+}
+
+.tooltip-heading {
+  font-weight: 700;
+  color: var(--ui-text-strong);
+}
+
+.tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tooltip-swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.empty {
+  padding: 12px 0;
+  font-size: 12px;
+  text-align: center;
+  color: var(--ui-text-muted);
+}

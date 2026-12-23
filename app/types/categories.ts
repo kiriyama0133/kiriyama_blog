@@ -5,7 +5,7 @@ export interface Categories {
   value: number
 }
 
-/** 图表数据集项：`vue-data-ui` 的 dataset 形状（`VueUiSparkStackbar` 等直接消费） */
+/** 图表数据集项 */
 export interface ChartDatum {
   name: string
   value: number

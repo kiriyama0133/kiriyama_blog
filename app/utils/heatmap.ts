@@ -2,7 +2,7 @@
  * 更新热力图的数据构建（纯函数，不碰 Vue、不碰 DOM）。
  *
  * 输入是笔记 frontmatter 的 `date`（已经在 store 里归一成 `YYYY-MM-DD`，没写就是空串），
- * 输出是 `vue-data-ui` 的 `VueUiHeatmap` 直接能吃的「行 = 星期、列 = 周」矩阵。
+ * 输出是「行 = 星期、列 = 周」的日历热力图矩阵，供 TanStack Charts `cell` 标记消费。
  *
  * 为什么是「行 = 星期」：那个组件的格子是「行数 × 列数」的矩阵，
  * `layout.width` 决定列宽、`layout.height` 决定行高。日历形状天生是 7 行 × N 列，

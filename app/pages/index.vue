@@ -12,11 +12,12 @@ const { t } = useI18n()
 const { pageTitle, siteDescription } = useSiteMeta()
 const store = useContentStore()
 
-const { data: pages } = await useAsyncData<ContentMeta[]>('pages-list', () =>
-  queryCollection('content')
-    .select('path', 'title', 'description', 'meta')
-    .order('path', 'ASC')
-    .all()
+const { data: pages } = await useAsyncData<ContentMeta[]>(
+  'pages-list',
+  () => $fetch<ContentMeta[]>('/api/content/list.json'),
+  {
+    getCachedData: (key, nuxtApp) => nuxtApp.payload.data[key] ?? nuxtApp.static.data[key]
+  }
 )
 
 watchEffect(() => {

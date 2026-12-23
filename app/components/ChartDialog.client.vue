@@ -1,19 +1,53 @@
 <template>
-  <Dialog v-model="isOpen" panel-class="chart-dialog">
-    <VueUiSparkStackbar :dataset="store.chartDataset" :config="sparkConfig" />
+  <Dialog v-model="isOpen" :panel-class="styles['chart-dialog']">
+    <section :class="styles['category-section']">
+      <h3 :class="styles['category-title']">{{ t('chart.categoryTitle') }}</h3>
+
+      <div v-if="store.categories.length" :class="styles['bar-wrap']">
+        <Chart :definition="barDefinition" :height="36" :aria-label="t('chart.categoryTitle')">
+          <template #tooltipBody="{ points }">
+            <div v-if="points[0]?.datum" :class="styles['tooltip-card']">
+              <span
+                :class="styles['tooltip-dot']"
+                :style="{ backgroundColor: points[0].datum.color }"
+              />
+              <span :class="styles['tooltip-name']">{{ points[0].datum.label }}</span>
+              <span :class="styles['tooltip-value']">
+                {{ points[0].datum.value }} ({{ points[0].datum.percentage }}%)
+              </span>
+            </div>
+          </template>
+        </Chart>
+      </div>
+
+      <div v-if="store.categories.length" :class="styles.legend">
+        <span v-for="item in store.categories" :key="item.label" :class="styles['legend-item']">
+          <span :class="styles['legend-dot']" :style="{ backgroundColor: item.color }" />
+          <span :class="styles['legend-name']">{{ item.label }}</span>
+          <span :class="styles['legend-meta']">{{ item.value }} ({{ item.percentage }}%)</span>
+        </span>
+      </div>
+    </section>
+
     <UpdateHeatmap />
   </Dialog>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { VueUiSparkStackbar } from 'vue-data-ui'
-import 'vue-data-ui/style.css'
+import { computed, onMounted, ref, watch } from 'vue'
+import { barX, defineChart, stack } from '@tanstack/charts'
+import { scaleBand } from '@tanstack/charts/scales/band'
+import { scaleLinear } from '@tanstack/charts/scales/linear'
+import { tooltip } from '@tanstack/charts/tooltip'
+import { Chart } from '@tanstack/charts/vue'
+import type { Categories } from '~/types/categories'
+import styles from '~~/.storybook/modules/ChartDialog.module.scss'
 
 // <UpdateHeatmap> 与 <Dialog> 均为 components/*.client.vue，走 Nuxt 自动注册
 
 const store = useContentStore()
 const { t } = useI18n()
+const { isDark } = useTheme()
 
 const props = defineProps<{
   modelValue: boolean
@@ -28,44 +62,55 @@ const isOpen = computed({
   set: (val) => emit('update:modelValue', val)
 })
 
-/**
- * 上色说明：vue-data-ui 把颜色写在 SVG 的 `fill` **属性**上，而属性不支持 `var()`。
- * 所以这里统一用 `currentColor`（属性关键字，合法），实际颜色由 .dialog 的 `color`
- *（= --ui-text）给出，跟着 .dark 一起翻。条形颜色不用配 —— dataset 每一项都自带 color。
- *
- * 写成 computed：弹窗开着时切语言，标题要立刻跟着变。
- */
-const sparkConfig = computed(() => ({
-  style: {
-    backgroundColor: 'transparent',
-    title: {
-      text: t('chart.categoryTitle'),
-      color: 'currentColor',
-      fontSize: 14,
-      bold: true,
-      textAlign: 'center' as const,
-      margin: '0 auto 16px'
-    },
-    legend: {
-      show: true,
-      margin: '16px auto 0',
-      textAlign: 'center' as const,
-      fontSize: 12,
-      // 关掉「全选」开关，图例只用来读分类
-      selectAllToggle: { show: false },
-      name: { color: 'currentColor' },
-      value: { show: true, color: 'currentColor' },
-      percentage: { show: true, color: 'currentColor' }
-    }
-  }
-}))
-</script>
+const themeColors = ref({
+  foreground: '#212122',
+  muted: '#6e6e70',
+  grid: '#e0e0f0'
+})
 
-<style lang="scss" scoped>
-/* 两张图之间拉一条分隔线（Dialog Teleport 到 body，用 :global 包裹完整选择器） */
-:global(.dialog.chart-dialog > :last-child) {
-  margin-top: 24px;
-  padding-top: 20px;
-  border-top: 1px solid var(--ui-line);
+function readThemeColors() {
+  if (!import.meta.client) return
+  const cs = getComputedStyle(document.documentElement)
+  const pick = (name: string, fallback: string) => cs.getPropertyValue(name).trim() || fallback
+  themeColors.value = {
+    foreground: pick('--ui-text', '#212122'),
+    muted: pick('--ui-text-muted', '#6e6e70'),
+    grid: pick('--ui-line', '#e0e0f0')
+  }
 }
-</style>
+
+onMounted(readThemeColors)
+watch(isDark, readThemeColors)
+
+const barDefinition = computed(() => {
+  const rows: Categories[] = store.categories
+  return defineChart({
+    marks: [
+      barX(rows, {
+        x: 'value',
+        y: () => 'categories',
+        color: 'label',
+        fill: (d) => d.color,
+        layout: stack(),
+        maxThickness: 20,
+        radius: { end: 6, stack: 'outer' }
+      })
+    ],
+    scales: {
+      x: { scale: scaleLinear, axis: false, grid: false },
+      y: { scale: () => scaleBand().padding(0), axis: false, grid: false }
+    },
+    layout: {
+      margin: { top: 6, right: 2, bottom: 6, left: 2 }
+    },
+    theme: {
+      background: 'transparent',
+      foreground: themeColors.value.foreground,
+      muted: themeColors.value.muted,
+      grid: themeColors.value.grid,
+      palette: rows.map((item) => item.color)
+    },
+    tooltip
+  })
+})
+</script>
