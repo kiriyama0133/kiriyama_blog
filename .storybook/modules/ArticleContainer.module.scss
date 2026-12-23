@@ -1,0 +1,274 @@
+/*
+ * 文章容器（卡片流）—— 按提供的 Ink & Index 设计稿还原。
+ * 设计变量全部挂在 .root 上，只作用于本组件，不影响站点其它区域的既有配色。
+ */
+.root {
+  /* light tokens */
+  --ac-surface: #fff8f5;
+  --ac-on-surface: #1f1b17;
+  --ac-on-surface-variant: #50453b;
+  --ac-outline: #82756a;
+  --ac-outline-variant: #d4c4b7;
+
+  --ac-surface-container-lowest: #ffffff;
+  --ac-surface-container-low: #fcf2eb;
+  --ac-surface-container: #f6ece6;
+  --ac-surface-container-high: #f0e6e0;
+  --ac-surface-container-highest: #eae1db;
+
+  --ac-primary: #7d562d;
+  --ac-on-primary: #ffffff;
+  --ac-primary-container: #d4a373;
+  --ac-on-primary-container: #5b3912;
+  --ac-secondary-container: #f8dbc2;
+  --ac-on-secondary-container: #745f4b;
+
+  --ac-font-headline: 'Jost', 'Instrument Sans', 'Inter', 'PingFang SC', 'Noto Sans SC', sans-serif;
+  --ac-font-body: 'Instrument Sans', 'Inter', 'PingFang SC', 'Noto Sans SC', sans-serif;
+  --ac-ease-state: cubic-bezier(0.2, 0, 0, 1);
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-family: var(--ac-font-body);
+  color: var(--ac-on-surface);
+}
+
+:global(.dark) .root {
+  --ac-surface: #17130f;
+  --ac-on-surface: #eae1db;
+  --ac-on-surface-variant: #d4c4b7;
+  --ac-outline: #9c8e82;
+  --ac-outline-variant: #50453b;
+
+  --ac-surface-container-lowest: #110d0a;
+  --ac-surface-container-low: #1f1b17;
+  --ac-surface-container: #231f1b;
+  --ac-surface-container-high: #2e2925;
+  --ac-surface-container-highest: #393430;
+
+  --ac-primary: #f2be8c;
+  --ac-on-primary: #482904;
+  --ac-primary-container: #d4a373;
+  --ac-on-primary-container: #5b3912;
+  --ac-secondary-container: #594533;
+  --ac-on-secondary-container: #ceb49c;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.count {
+  font-family: var(--ac-font-body);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0.2px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ac-on-surface-variant);
+}
+
+.clearButton {
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font-family: var(--ac-font-body);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  color: var(--ac-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: opacity 150ms var(--ac-ease-state);
+}
+
+.clearButton:hover {
+  opacity: 0.78;
+}
+
+.clearButton:focus-visible,
+.tagButton:focus-visible,
+.titleLink:focus-visible,
+.readLink:focus-visible {
+  outline: 2px solid var(--ac-primary);
+  outline-offset: 2px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid var(--ac-outline-variant);
+  border-radius: 12px;
+  background: var(--ac-surface-container-low);
+  transition:
+    background-color 150ms var(--ac-ease-state),
+    border-color 150ms var(--ac-ease-state);
+}
+
+.card:hover {
+  border-color: var(--ac-outline);
+  background: var(--ac-surface-container);
+}
+
+.cardHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cardTitle {
+  margin: 0;
+  font-family: var(--ac-font-headline);
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  color: var(--ac-on-surface);
+  text-wrap: balance;
+}
+
+.titleLink {
+  border-radius: 6px;
+  color: inherit;
+  text-decoration: none;
+  transition: color 150ms var(--ac-ease-state);
+}
+
+.card:hover .titleLink,
+.titleLink:focus-visible {
+  color: var(--ac-primary);
+}
+
+.cardMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--ac-font-body);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0.2px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ac-on-surface-variant);
+}
+
+.summary {
+  margin: 0;
+  font-family: var(--ac-font-body);
+  font-size: 15px;
+  line-height: 24px;
+  font-weight: 400;
+  color: var(--ac-on-surface-variant);
+  text-wrap: pretty;
+}
+
+.cardFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ac-outline-variant);
+}
+
+.cardTags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tagButton {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border: 1px solid var(--ac-outline-variant);
+  border-radius: 6px;
+  background: var(--ac-surface-container);
+  color: var(--ac-on-surface-variant);
+  font-family: var(--ac-font-body);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0.2px;
+  transition:
+    border-color 150ms var(--ac-ease-state),
+    color 150ms var(--ac-ease-state);
+}
+
+.tagButton:hover {
+  border-color: var(--ac-primary);
+  color: var(--ac-primary);
+}
+
+.readLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 6px;
+  font-family: var(--ac-font-body);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  letter-spacing: 0.15px;
+  color: var(--ac-primary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.readLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.readIcon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.empty {
+  margin: 0;
+  padding: 32px 0;
+  text-align: center;
+  font-family: var(--ac-font-body);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+  color: var(--ac-on-surface-variant);
+}
+
+@media (width < 640px) {
+  .card {
+    padding: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tagButton,
+  .card,
+  .titleLink,
+  .clearButton {
+    transition: none;
+  }
+}

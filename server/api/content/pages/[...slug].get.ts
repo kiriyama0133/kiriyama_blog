@@ -1,14 +1,5 @@
 import { queryCollection } from '@nuxt/content/server'
-
-function canonicalPath(path: string): string {
-  let decoded: string
-  try {
-    decoded = decodeURIComponent(path)
-  } catch {
-    decoded = path
-  }
-  return decoded.length > 1 ? decoded.replace(/\/+$/, '') : decoded
-}
+import { canonicalPath } from '../../../../app/utils/path'
 
 /**
  * 单篇文章内容静态 JSON 接口。

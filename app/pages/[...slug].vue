@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import type { TocTree } from '~/stores/reader'
-import { useReaderStore } from '~/stores/reader'
+import { flattenToc, useReaderStore } from '~/stores/reader'
 import { useSiteMeta } from '~/composables/useSiteMeta'
 import { canonicalPath } from '~/utils/path'
 import { formatNoteDate } from '~/utils/date'
+import { normalizeTags } from '~/utils/tags'
+import ArticleToc from '~/components/article-toc/ArticleToc.vue'
+import styles from '~~/.storybook/modules/ArticlePage.module.scss'
 
 const route = useRoute()
 const reader = useReaderStore()
@@ -34,7 +37,7 @@ interface Article {
   title?: string
   description?: string
   /** frontmatter 原样：date / tags 都存在这一列里（表里没有独立列） */
-  meta?: { date?: unknown; tags?: string[] }
+  meta?: { date?: unknown; tags?: unknown }
   body?: { toc?: TocTree; value?: unknown[] }
 }
 
@@ -42,6 +45,10 @@ const article = computed(() => (page.value ?? null) as unknown as Article | null
 
 /** `YYYY-MM-DD`；没写 frontmatter date 就是空串，模板据此整块不渲染 */
 const date = computed(() => formatNoteDate(article.value?.meta?.date))
+
+const tags = computed(() => normalizeTags(article.value?.meta?.tags))
+
+const toc = computed(() => flattenToc(article.value?.body?.toc))
 
 const hasLeadingH1 = computed(() => {
   const nodes = article.value?.body?.value
@@ -79,26 +86,27 @@ definePageMeta({
 </script>
 
 <template>
-  <div class="container px-4 sm:px-8 md:px-16 lg:px-36 xl:px-42 py-10">
-    <div v-if="page" class="markdown-body mt-10">
-      <h1 v-if="showTitle" class="doc-title">{{ article?.title }}</h1>
-      <time v-if="date" class="doc-date" :datetime="date">{{ date }}</time>
-      <ContentRenderer :value="page" />
+  <div v-if="page" :class="styles.page">
+    <div :class="styles.grid">
+      <article :class="styles.article">
+        <header v-if="showTitle || date || tags.length" :class="styles.header">
+          <h1 v-if="showTitle" :class="styles.title">{{ article?.title }}</h1>
+          <div v-if="date" :class="styles.meta">
+            <time :datetime="date">{{ date }}</time>
+          </div>
+          <div v-if="tags.length" :class="styles.tags">
+            <span v-for="tag in tags" :key="tag" :class="styles.tag"># {{ tag }}</span>
+          </div>
+        </header>
+
+        <div class="markdown-body" :class="styles.prose">
+          <ContentRenderer :value="page" />
+        </div>
+      </article>
+
+      <aside v-if="toc.length" :class="styles.aside" aria-label="Table of contents">
+        <ArticleToc :items="toc" />
+      </aside>
     </div>
   </div>
 </template>
-
-<style lang="scss" scoped>
-// 标题下方的时间行
-.doc-date {
-  display: block;
-  font-size: 0.8125rem;
-  line-height: 1.4;
-  letter-spacing: 0.02em;
-  color: var(--ui-text-muted);
-}
-
-.doc-date + :deep(h1) {
-  margin-top: 0.5rem;
-}
-</style>

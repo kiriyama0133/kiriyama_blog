@@ -47,5 +47,5 @@ export function useShareNote() {
     notify(t('notice.shareUnsupported'))
   }
 
-  return { title, text, url, isSupported, shareNote }
+  return { shareNote }
 }

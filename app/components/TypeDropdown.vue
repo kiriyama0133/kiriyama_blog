@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { Popover } from '@ark-ui/vue/popover'
 import { gsap } from 'gsap'
 import { useContentStore } from '~/stores/content'
+import { useScrollHeaderContext } from '~/components/scroll-hide-header/scroll-hide-header.context'
 import styles from '~~/.storybook/modules/TypeDropdown.module.scss'
 
 const store = useContentStore()
@@ -10,6 +11,12 @@ const { t } = useI18n()
 
 const panelRef = ref<HTMLElement | { $el?: HTMLElement } | null>(null)
 const open = ref(false)
+const scrollHeader = useScrollHeaderContext(null)
+
+// 面板展开期间锁住顶栏：滚动页面时顶栏不能收起，否则浮层会跟着位移/被藏掉
+watch(open, (isOpen) => {
+  scrollHeader?.value.setLock('type-dropdown', isOpen)
+})
 
 /** 展开后让 tag 选项依次弹进来；back.out(2) 的 2 是过冲幅度，stagger 0.02 = 每个晚 20ms */
 async function handleOpenChange(details: { open: boolean }) {
@@ -107,50 +114,52 @@ function selectAll() {
         </svg>
       </Popover.Trigger>
 
-      <Popover.Positioner :class="styles.positioner">
-        <Popover.Content
-          ref="panelRef"
-          :class="styles.panel"
-          role="listbox"
-          aria-multiselectable="true"
-          :aria-label="$t('typeFilter.label')"
-        >
-          <button type="button" :class="[styles.item, itemClass(allActive)]" @click="selectAll">
-            <span :class="[styles.box, boxClass(allActive)]" aria-hidden="true">✓</span>
-            <span class="flex-1 text-left">{{ $t('typeFilter.all') }}</span>
-            <span class="text-light-accent dark:text-dark-accent" :class="styles.count">
-              {{ store.totalCount }}
-            </span>
-          </button>
-
-          <div class="my-1 h-px bg-light-menu-border dark:bg-dark-menu-border" />
-
-          <button
-            v-for="type in store.types"
-            :key="type"
-            type="button"
-            role="option"
-            :aria-selected="store.isTypeActive(type)"
-            :class="[styles.item, itemClass(store.isTypeActive(type))]"
-            @click="store.toggleType(type)"
+      <Teleport to="body">
+        <Popover.Positioner :class="styles.positioner">
+          <Popover.Content
+            ref="panelRef"
+            :class="styles.panel"
+            role="listbox"
+            aria-multiselectable="true"
+            :aria-label="$t('typeFilter.label')"
           >
-            <span :class="[styles.box, boxClass(store.isTypeActive(type))]" aria-hidden="true">
-              ✓
-            </span>
-            <span class="flex-1 truncate text-left">{{ type }}</span>
-            <span class="text-light-accent dark:text-dark-accent" :class="styles.count">
-              {{ store.typeCounts[type] ?? 0 }}
-            </span>
-          </button>
+            <button type="button" :class="[styles.item, itemClass(allActive)]" @click="selectAll">
+              <span :class="[styles.box, boxClass(allActive)]" aria-hidden="true">✓</span>
+              <span class="flex-1 text-left">{{ $t('typeFilter.all') }}</span>
+              <span class="text-light-accent dark:text-dark-accent" :class="styles.count">
+                {{ store.totalCount }}
+              </span>
+            </button>
 
-          <p
-            v-if="!store.types.length"
-            class="px-2 py-1.5 text-[12px] text-light-font dark:text-dark-font"
-          >
-            {{ $t('typeFilter.empty') }}
-          </p>
-        </Popover.Content>
-      </Popover.Positioner>
+            <div class="my-1 h-px bg-light-menu-border dark:bg-dark-menu-border" />
+
+            <button
+              v-for="type in store.types"
+              :key="type"
+              type="button"
+              role="option"
+              :aria-selected="store.isTypeActive(type)"
+              :class="[styles.item, itemClass(store.isTypeActive(type))]"
+              @click="store.toggleType(type)"
+            >
+              <span :class="[styles.box, boxClass(store.isTypeActive(type))]" aria-hidden="true">
+                ✓
+              </span>
+              <span class="flex-1 truncate text-left">{{ type }}</span>
+              <span class="text-light-accent dark:text-dark-accent" :class="styles.count">
+                {{ store.typeCounts[type] ?? 0 }}
+              </span>
+            </button>
+
+            <p
+              v-if="!store.types.length"
+              class="px-2 py-1.5 text-[12px] text-light-font dark:text-dark-font"
+            >
+              {{ $t('typeFilter.empty') }}
+            </p>
+          </Popover.Content>
+        </Popover.Positioner>
+      </Teleport>
     </Popover.Root>
   </div>
 </template>

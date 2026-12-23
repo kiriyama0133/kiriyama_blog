@@ -3,14 +3,7 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineNuxtConfig({
   css: ['~/assets/css/main.css', '~/assets/css/main.scss'],
-  modules: [
-    '@nuxt/content',
-    '@pinia/nuxt',
-    '@vueuse/nuxt',
-    '@nuxt/eslint',
-    '@nuxtjs/i18n',
-    'gsap-nuxt-module'
-  ],
+  modules: ['@nuxt/content', '@pinia/nuxt', '@vueuse/nuxt', '@nuxt/eslint', '@nuxtjs/i18n'],
   i18n: {
     strategy: 'no_prefix',
     defaultLocale: 'zh-CN',

@@ -1,0 +1,72 @@
+/*
+ * 文章页右侧目录 —— 基于 Ark UI Table of Contents（IntersectionObserver 自动跟踪当前章节）。
+ * 颜色 / 字体变量继承自文章页根节点（ArticlePage.module.scss 的 --ap-*）。
+ */
+.toc {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.title {
+  font-family: var(--ap-font-body);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ap-on-surface-variant);
+}
+
+.nav {
+  padding-left: 16px;
+  border-left: 1px solid var(--ap-outline-variant);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  margin: 0;
+}
+
+.link {
+  display: block;
+  font-family: var(--ap-font-body);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  letter-spacing: 0.15px;
+  color: var(--ap-on-surface-variant);
+  text-decoration: none;
+  /* 嵌套标题按 --depth（Ark 在 li 上进内联样式）缩进 */
+  padding-left: calc((var(--depth, 2) - 2) * 0.75rem);
+  transition: color 150ms var(--ap-ease-state);
+}
+
+.link:hover {
+  color: var(--ap-on-surface);
+}
+
+/* Ark 把当前章节标成 data-active */
+.link[data-active] {
+  color: var(--ap-primary);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--ap-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link {
+    transition: none;
+  }
+}

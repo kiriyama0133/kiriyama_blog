@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { ContentMeta } from '~/types/markdown'
 import { useContentStore } from '~/stores/content'
-import BlogCard from '~/components/BlogCard.vue'
+import ArticleContainer from '~/components/article-container/ArticleContainer.vue'
 import Search from '~/components/Search.vue'
 import TypeDropdown from '~/components/TypeDropdown.vue'
+import ScrollHideHeader from '~/components/scroll-hide-header/ScrollHideHeader.vue'
 import GsapMarquee from '~/components/gsap/GsapMarquee.vue'
 import chartIcon from '~/assets/image/align-bottom-svgrepo-com.svg'
 import { useSiteMeta } from '~/composables/useSiteMeta'
@@ -48,8 +49,8 @@ const chartIconStyle = {
 <template>
   <div class="index-page">
     <ClientOnly><ChartDialog v-model="showDialog" /></ClientOnly>
-    <!-- 固定在顶部：半透明底 + backdrop-blur，卡片从下面滚过时在衔接处被糊掉 -->
-    <header class="filter-bar">
+    <!-- 固定在顶部：半透明底 + backdrop-blur；向下滚动收起、向上滚动放下 -->
+    <ScrollHideHeader class="filter-bar">
       <div class="container filter-bar__inner">
         <TypeDropdown />
         <Search />
@@ -64,40 +65,17 @@ const chartIconStyle = {
           <span class="chart-btn__label">{{ t('home.chartButton') }}</span>
         </button>
       </div>
-    </header>
+    </ScrollHideHeader>
 
     <div class="container index-body">
       <GsapMarquee class="marquee-strip" />
 
-      <p class="filter-meta text-light-font dark:text-dark-font">
-        <span v-if="store.hasFilters">
-          {{ t('home.filtered', { shown: store.filteredCount, total: store.totalCount }) }}
-          <button
-            type="button"
-            class="filter-reset cursor-pointer text-light-accent underline hover:text-light-font-h dark:text-dark-accent dark:hover:text-dark-font-h"
-            @click="store.clearFilters()"
-          >
-            {{ t('home.clearFilters') }}
-          </button>
-        </span>
-        <span v-else>{{ t('home.totalDocs', { total: store.totalCount }) }}</span>
-      </p>
-      <BlogCard
-        v-for="item in store.filteredSummaries"
-        :key="item.path"
-        :path="item.path"
-        :date="item.date"
-      >
-        <template #title>{{ item.title }}</template>
-        <template #summary>{{ item.description }}</template>
-      </BlogCard>
-
-      <p
-        v-if="store.hasFilters && !store.filteredCount"
-        class="empty text-light-font dark:text-dark-font"
-      >
-        {{ t('home.empty') }}
-      </p>
+      <ArticleContainer
+        :items="store.filteredSummaries"
+        :total-count="store.totalCount"
+        :externally-filtered="store.hasFilters"
+        @clear-filters="store.clearFilters()"
+      />
     </div>
   </div>
 </template>
@@ -105,6 +83,19 @@ const chartIconStyle = {
 <style lang="scss" scoped>
 // 筛选条总高：上下内边距 0.75rem×2 + 载体高度 h-10(2.5rem)
 $filter-bar-h: 4rem;
+
+// 右侧扇形导轨占位：13.5rem 扇形 + 0.5rem 贴边 + 0.75rem 间距 ≈ 15rem
+$rail-reserve: 15rem;
+
+// md 起导轨显示（doc-link 是 hidden md:block）。容器不改居中逻辑，
+// 只把右侧内边距让给导轨，内容区自然居中在「视口 − 导轨」的剩余空间里，
+// 容器宽度随之在各断点收窄（768 / 1024 / 1280 / 1536+ 都不会压到导轨）。
+@media (width >= 768px) {
+  .filter-bar__inner,
+  .index-body {
+    padding-right: calc(1rem + #{$rail-reserve});
+  }
+}
 
 .filter-bar {
   position: fixed;
@@ -177,19 +168,5 @@ $filter-bar-h: 4rem;
   .chart-btn__label {
     display: none;
   }
-}
-
-.filter-meta {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-  font-size: 0.8125rem;
-}
-
-.empty {
-  padding: 2rem 0;
-  text-align: center;
-  font-size: 0.875rem;
 }
 </style>

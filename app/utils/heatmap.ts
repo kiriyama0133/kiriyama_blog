@@ -17,19 +17,19 @@
 export const WEEKDAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const
 
 /** 没传 `weekdayLabels` 时的兜底显示文案（调用方通常都会传本地化后的标签） */
-export const DEFAULT_WEEKDAY_LABELS = ['一', '二', '三', '四', '五', '六', '日'] as const
+const DEFAULT_WEEKDAY_LABELS = ['一', '二', '三', '四', '五', '六', '日'] as const
 
 /** 一年视图。数据跨度超过它就滑动窗口，只保留最近这么多周，避免列数无限膨胀 */
 export const MAX_WEEKS = 53
 
-export interface HeatmapRow {
+interface HeatmapRow {
   /** 行名，会被 `VueUiHeatmap` 当作 y 轴标签直接显示 */
   name: string
   /** 每列一个值；`null` = 该格子在数据区间之外（不是「那天没有更新」） */
   values: (number | null)[]
 }
 
-export interface HeatmapGrid {
+interface HeatmapGrid {
   /** 7 行（周一 .. 周日） */
   dataset: HeatmapRow[]
   /** 每列的 x 轴标签：只在月份变化的列给 `M月`，其余空串（不画） */

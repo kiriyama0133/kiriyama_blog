@@ -6,7 +6,7 @@ export interface ConsoleEntry {
   timestamp: number
 }
 
-export interface CodeDiagnostic {
+interface CodeDiagnostic {
   id?: string
   message: string
   severity?: 'error' | 'warning' | 'info'
@@ -16,7 +16,7 @@ export interface CodeDiagnostic {
 
 export type RunDiagnostic = CodeDiagnostic
 
-export interface RunResult {
+interface RunResult {
   entries: ConsoleEntry[]
   error?: string
   diagnostics?: CodeDiagnostic[]

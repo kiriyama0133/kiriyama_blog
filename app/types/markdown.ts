@@ -1,10 +1,8 @@
-import type { ContentCollectionItem } from '@nuxt/content'
-
 /**
  * frontmatter 里我们真正会用到的字段。
  * 存在 SQLite 的 `meta` 列（JSON），不是独立列，所以每一项都要当可选处理。
  */
-export interface ContentFrontmatter {
+interface ContentFrontmatter {
   /** 笔记创建日期，`YYYY-MM-DD` */
   date?: string
   tags?: string[]
@@ -24,13 +22,10 @@ export interface ContentMeta {
 
 /**
  * store 内部用的文档：元数据 + 由路径推导出的 type。
- * `date` 从 `meta.date` 拍平出来（没写就是空串），消费方不用再层层解 meta。
+ * `date` 从 `meta.date` 拍平出来（没写就是空串），`tags` 从 `meta.tags` 归一化，消费方不用再层层解 meta。
  */
 export interface ContentDocument extends ContentMeta {
   type: string
   date: string
+  tags: string[]
 }
-
-/** 含 body 的完整条目，需要正文时（如 [...slug].vue / useContentSummary）用这个 */
-export type ContentListItem = Omit<ContentCollectionItem, 'body'>
-export type ContentDocuments = ContentCollectionItem[]

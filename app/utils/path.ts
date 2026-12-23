@@ -14,3 +14,14 @@ export function canonicalPath(path: string): string {
   }
   return decoded.length > 1 ? decoded.replace(/\/+$/, '') : decoded
 }
+
+/**
+ * 从内容路径推导笔记类型（第一段目录名）。
+ * `/a/b` → `a`；根级单段 → `uncategorized`；空路径 → `root`。
+ */
+export function getTypeFromPath(path: string): string {
+  const parts = path.split('/').filter(Boolean)
+  if (parts.length === 0) return 'root'
+  if (parts.length === 1) return 'uncategorized'
+  return parts[0] ?? 'uncategorized'
+}

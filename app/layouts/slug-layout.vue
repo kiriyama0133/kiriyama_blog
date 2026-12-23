@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { onUnmounted } from 'vue'
-import RightRail from '~/components/RightRail.vue'
-import TocFanNav from '~/components/TocFanNav.vue'
-import FloatingMenu from '~/components/FloatingMenu.vue'
+import ShareButton from '~/components/ShareButton.vue'
+import ThemeToggle from '~/components/ThemeToggle.vue'
 import { useReaderStore } from '~/stores/reader'
+import styles from '~~/.storybook/modules/ArticleActions.module.scss'
 
 const reader = useReaderStore()
 
@@ -12,13 +12,15 @@ onUnmounted(() => reader.clear())
 
 <template>
   <div class="layout">
-    <FloatingMenu />
+    <div :class="styles.actions">
+      <div class="container" :class="styles['actions__inner']">
+        <ShareButton />
+        <ThemeToggle :floating="false" />
+      </div>
+    </div>
     <main class="layout-main">
       <slot />
     </main>
-    <RightRail fan-width="10rem">
-      <TocFanNav v-if="reader.hasToc" class="hidden md:block" />
-    </RightRail>
   </div>
 </template>
 

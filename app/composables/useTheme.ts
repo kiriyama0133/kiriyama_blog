@@ -1,12 +1,12 @@
 import { computed } from 'vue'
 
-export type ThemeName = 'light' | 'dark'
+type ThemeName = 'light' | 'dark'
 
 /** localStorage 键名 */
-export const THEME_STORAGE_KEY = 'blog-theme'
+const THEME_STORAGE_KEY = 'blog-theme'
 
 /** @nuxt/content 的 shiki 双主题也认 */
-export const DARK_CLASS = 'dark'
+const DARK_CLASS = 'dark'
 
 export function useTheme() {
   const theme = useState<ThemeName>('theme', () => 'light')
@@ -33,5 +33,5 @@ export function useTheme() {
     setTheme(isDark.value ? 'light' : 'dark')
   }
 
-  return { theme, isDark, setTheme, toggle }
+  return { isDark, toggle }
 }

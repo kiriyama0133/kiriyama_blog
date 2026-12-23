@@ -10,7 +10,7 @@ export interface WebFiles {
   javascript: string
 }
 
-export interface PlaygroundOpenOptions {
+interface PlaygroundOpenOptions {
   code: string
   language?: string
   filename?: string
@@ -35,7 +35,7 @@ export const RUNNABLE_LANG_MAP: Record<string, PlaygroundLanguage> = {
   hpp: 'cpp'
 }
 
-export const DEFAULT_WEB_FILES: WebFiles = {
+const DEFAULT_WEB_FILES: WebFiles = {
   html: [
     '<div class="demo-card">',
     '  <div class="demo-badge">HTML + CSS + JS</div>',
@@ -165,7 +165,7 @@ export const DEFAULT_LANGUAGE_SNIPPETS: Record<Exclude<PlaygroundLanguage, 'html
  * - 自动提取所有内联 <script>...</script>（不含外链 src）到 JS Tab
  * - 如果包含 <body>...</body> 则提取 body 内部结构到 HTML Tab
  */
-export function parseHtmlIntoWebFiles(rawHtml: string): WebFiles {
+function parseHtmlIntoWebFiles(rawHtml: string): WebFiles {
   const cssParts: string[] = []
   const jsParts: string[] = []
 

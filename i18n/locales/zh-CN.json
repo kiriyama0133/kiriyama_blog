@@ -16,7 +16,7 @@
     "empty": "没有匹配的文档，换个关键词或类型试试。"
   },
   "search": {
-    "placeholder": "搜索文档…",
+    "placeholder": "搜索文档…（{shortcut} 可搜索）",
     "label": "搜索文档",
     "noResults": "未找到匹配内容",
     "clear": "清空搜索"
@@ -28,7 +28,6 @@
     "empty": "还没有可筛选的类型"
   },
   "actions": {
-    "back": "返回",
     "share": "分享",
     "backToTop": "回到顶部"
   },
@@ -39,6 +38,13 @@
   "card": {
     "defaultTitle": "默认标题",
     "defaultSummary": "默认摘要"
+  },
+  "articleContainer": {
+    "readNote": "阅读笔记",
+    "readMinutes": "{minutes} 分钟阅读"
+  },
+  "toc": {
+    "title": "本页目录"
   },
   "chart": {
     "categoryTitle": "分类占比"

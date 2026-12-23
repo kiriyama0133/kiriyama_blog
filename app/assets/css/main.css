@@ -43,15 +43,11 @@
   --color-dark-menu: #24231a;
   --color-dark-menu-hover: #302f23;
   --color-dark-menu-border: #3f3d2c;
-
-  --text-h1: 2.5rem;
-  --text-h2: 2rem;
-  --text-p: 1rem;
 }
 
 :root {
   /*
-   * 浮动按钮那一行的上边距：默认和 FloatingMenu 的 p-4 对齐。
+   * 浮动按钮那一行的上边距：默认与主题切换按钮贴顶 1rem 对齐。
    * 首页顶部有一条固定筛选条(#filter-bar)，那里把它推开，别让搜索框压住按钮
    * （组件侧只写 top: var(--floating-top)，不需要 :has / :global 那些写法）。
    */
@@ -128,18 +124,6 @@ body:has(.filter-bar) {
   --ui-btn-hover: #4f5340;
 }
 
-@layer utilities {
-  .text-h1 {
-    font-size: var(--text-h1);
-  }
-  .text-h2 {
-    font-size: var(--text-h2);
-  }
-  .text-p {
-    font-size: var(--text-p);
-  }
-}
-
 @layer base {
   /* 让原生控件（搜索框、滚动条、选区）跟着主题走 */
   :root {
@@ -164,28 +148,6 @@ body:has(.filter-bar) {
 
   .container {
     @apply transition-all max-w-7xl mx-auto px-4;
-  }
-
-  .card {
-    @apply transition-all p-4 mt-2 mb-2 hover:cursor-pointer;
-    > h2 {
-      @apply text-light-font-h text-h2 font-extrabold text-lg;
-    }
-    > p {
-      @apply text-light-font-p text-p text-balance text-pretty;
-    }
-  }
-  .dark .card {
-    > h2 {
-      @apply text-dark-font-h;
-    }
-    > p {
-      @apply text-dark-font-p;
-    }
-  }
-
-  .right-tab {
-    @apply transition-all relative right-0 top-1/2 -translate-y-1/2;
   }
 
   .doc-link {

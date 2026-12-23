@@ -1,9 +1,11 @@
 import { defineStore } from 'pinia'
 import type { ContentDocument, ContentMeta } from '~/types/markdown'
-import { getTypeFromPath } from '~/composables/useContentSummary'
 import { filterDocuments, useMarkdownSearch } from '~/composables/markdown'
 import { formatNoteDate } from '~/utils/date'
-import type { Categories, ChartDatum } from '~/types/categories'
+import { normalizeTags } from '~/utils/tags'
+import { getTypeFromPath } from '~/utils/path'
+import { generateColors } from '~/utils/generateColors'
+import type { Categories } from '~/types/categories'
 
 interface SummaryItem {
   path: string
@@ -12,6 +14,8 @@ interface SummaryItem {
   type: string
   /** `YYYY-MM-DD`；frontmatter 没写 date 就是空串 */
   date: string
+  /** frontmatter tags 归一化后的列表；没写就是空数组 */
+  tags: string[]
 }
 
 function toSummary(doc: ContentDocument): SummaryItem {
@@ -20,13 +24,13 @@ function toSummary(doc: ContentDocument): SummaryItem {
     title: doc.title || '',
     description: doc.description || '',
     type: doc.type,
-    date: doc.date
+    date: doc.date,
+    tags: doc.tags
   }
 }
 
 export const useContentStore = defineStore('content', () => {
   const documents = ref<ContentDocument[]>([])
-  const loaded = ref(false)
 
   const summaries = computed<SummaryItem[]>(() => documents.value.map(toSummary))
 
@@ -36,14 +40,7 @@ export const useContentStore = defineStore('content', () => {
    * 关键词搜索（vueuse 防抖）。
    * `keyword` 直接 v-model 给输入框，`debouncedKeyword` 才是真正参与过滤的那个。
    */
-  const {
-    keyword,
-    debouncedKeyword,
-    searching,
-    results: searchResults,
-    search,
-    clear: clearKeyword
-  } = useMarkdownSearch(documents)
+  const { keyword, debouncedKeyword, searching, clear: clearKeyword } = useMarkdownSearch()
 
   /** 全部出现过的 type（去重 + 排序）—— 下拉框用的就是这份 */
   const types = computed(() =>
@@ -87,10 +84,6 @@ export const useContentStore = defineStore('content', () => {
       : [...activeTypes.value, type]
   }
 
-  function setTypes(list: string[]) {
-    activeTypes.value = [...new Set(list)]
-  }
-
   function clearTypes() {
     activeTypes.value = []
   }
@@ -103,16 +96,16 @@ export const useContentStore = defineStore('content', () => {
   /* ---------------- 数据装载 ---------------- */
 
   // 接收 ContentMeta[]（只含 path/title/description/meta，不含 body），
-  // type 由 path 推导、date 从 meta 拍平后拼成 ContentDocument[]
+  // type 由 path 推导、date / tags 从 meta 拍平后拼成 ContentDocument[]
   function setDocuments(docs: ContentMeta[]) {
     documents.value = docs.map((doc) => ({
       path: doc.path,
       title: doc.title || '',
       description: doc.description || '',
       type: getTypeFromPath(doc.path),
-      date: formatNoteDate(doc.meta?.date)
+      date: formatNoteDate(doc.meta?.date),
+      tags: normalizeTags(doc.meta?.tags)
     }))
-    loaded.value = true
   }
 
   const groupedByType = computed(() =>
@@ -137,58 +130,26 @@ export const useContentStore = defineStore('content', () => {
     }))
   })
 
-  /**
-   * 图表直接消费的数据集（`ChartDialog` 分类统计图消费）。
-   * 放 store 里，组件写成 `store.chartDataset` 即可，不用再自己 map / 转换。
-   */
-  const chartDataset = computed<ChartDatum[]>(() =>
-    categories.value.map((item) => ({
-      name: item.label,
-      value: item.value,
-      color: item.color
-    }))
-  )
-
-  function getByPath(path: string) {
-    return documents.value.find((d) => d.path === path)
-  }
-
-  function reset() {
-    documents.value = []
-    loaded.value = false
-    clearFilters()
-  }
-
   return {
     documents,
-    loaded,
-    summaries,
-    groupedByType,
     totalCount,
     setDocuments,
-    getByPath,
-    reset,
 
     // 筛选
     keyword,
     debouncedKeyword,
     searching,
-    search,
     clearKeyword,
-    searchResults,
     types,
     typeCounts,
     activeTypes,
     isTypeActive,
     toggleType,
-    setTypes,
     clearTypes,
-    filteredDocuments,
     filteredSummaries,
     filteredCount,
     hasFilters,
     clearFilters,
-    categories,
-    chartDataset
+    categories
   }
 })

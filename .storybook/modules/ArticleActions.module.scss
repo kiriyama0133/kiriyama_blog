@@ -1,0 +1,21 @@
+/*
+ * 文章页右上角浮动操作条：分享 + 明暗切换共用一个固定容器。
+ */
+.actions {
+  position: fixed;
+  inset: var(--floating-top, 1rem) 0 auto 0;
+  z-index: 55;
+  pointer-events: none;
+}
+
+.actions__inner {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  pointer-events: none;
+}
+
+.actions__inner > * {
+  pointer-events: auto;
+}

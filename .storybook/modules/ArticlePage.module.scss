@@ -1,0 +1,501 @@
+/*
+ * 文章详情页（[...slug].vue）—— 按 Ink & Index 文章页设计稿：左正文 + 右侧目录列。
+ * 设计 token 全挂在 .page 上（--ap-*），只作用于文章页，不动站点其它区域的配色；
+ * 目录组件 ArticleToc 通过 CSS 变量继承同一套 token。
+ */
+.page {
+  /* light tokens */
+  --ap-surface: #fff8f5;
+  --ap-on-surface: #1f1b17;
+  --ap-on-surface-variant: #50453b;
+  --ap-outline: #82756a;
+  --ap-outline-variant: #d4c4b7;
+
+  --ap-surface-container-lowest: #ffffff;
+  --ap-surface-container-low: #fcf2eb;
+  --ap-surface-container: #f6ece6;
+  --ap-surface-container-high: #f0e6e0;
+  --ap-surface-container-highest: #eae1db;
+
+  --ap-primary: #7d562d;
+  --ap-on-primary: #ffffff;
+  --ap-primary-container: #d4a373;
+  --ap-on-primary-container: #5b3912;
+  --ap-secondary-container: #f8dbc2;
+  --ap-on-secondary-container: #745f4b;
+
+  --ap-font-display: 'Jost', 'Instrument Sans', 'Inter', 'PingFang SC', 'Noto Sans SC', sans-serif;
+  --ap-font-body: 'Instrument Sans', 'Inter', 'PingFang SC', 'Noto Sans SC', sans-serif;
+  --ap-font-mono:
+    'Spline Sans Mono', 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo,
+    Consolas, monospace;
+  --ap-ease-state: cubic-bezier(0.2, 0, 0, 1);
+
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  /* 顶部留出固定浮动按钮（返回 / 分享 / 明暗切换）的高度 */
+  padding: 4.5rem 24px 4rem;
+  font-family: var(--ap-font-body);
+  color: var(--ap-on-surface);
+}
+
+:global(.dark) .page {
+  --ap-surface: #17130f;
+  --ap-on-surface: #eae1db;
+  --ap-on-surface-variant: #d4c4b7;
+  --ap-outline: #9c8e82;
+  --ap-outline-variant: #50453b;
+
+  --ap-surface-container-lowest: #110d0a;
+  --ap-surface-container-low: #1f1b17;
+  --ap-surface-container: #231f1b;
+  --ap-surface-container-high: #2e2925;
+  --ap-surface-container-highest: #393430;
+
+  --ap-primary: #f2be8c;
+  --ap-on-primary: #482904;
+  --ap-primary-container: #d4a373;
+  --ap-on-primary-container: #5b3912;
+  --ap-secondary-container: #594533;
+  --ap-on-secondary-container: #ceb49c;
+}
+
+/* 正文 + 右侧目录两列；lg 以下只有正文一列（目录自己隐藏） */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+@media (width >= 1024px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) 14rem;
+    gap: 48px;
+  }
+}
+
+/* 目录列本身做 sticky（sticky 要挂在 grid item 上才能随整页滚动保持吸顶） */
+.aside {
+  position: sticky;
+  top: 2rem;
+  padding-top: 3rem;
+}
+
+/* 设计稿在 lg 以下隐藏目录，正文独占一列 */
+@media (width < 1024px) {
+  .aside {
+    display: none;
+  }
+}
+
+.article {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  width: 100%;
+  max-width: 72ch;
+}
+
+/* ----- 文章头：标题 / 日期 / 标签 ----- */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--ap-outline-variant);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--ap-font-display);
+  font-size: 30px;
+  line-height: 38px;
+  font-weight: 600;
+  letter-spacing: -0.25px;
+  color: var(--ap-on-surface);
+  text-wrap: balance;
+}
+
+@media (width >= 768px) {
+  .title {
+    font-size: 40px;
+    line-height: 48px;
+    letter-spacing: -0.5px;
+  }
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--ap-font-body);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0.2px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ap-on-surface-variant);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border: 1px solid var(--ap-outline-variant);
+  border-radius: 6px;
+  background: var(--ap-surface-container);
+  color: var(--ap-on-surface-variant);
+  font-family: var(--ap-font-body);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0.2px;
+  transition:
+    border-color 150ms var(--ap-ease-state),
+    color 150ms var(--ap-ease-state);
+}
+
+.tag:hover {
+  border-color: var(--ap-primary);
+  color: var(--ap-primary);
+}
+
+/* ----- 正文排版 ----- */
+.prose {
+  font-family: var(--ap-font-body);
+  font-size: 16px;
+  line-height: 26px;
+  color: var(--ap-on-surface-variant);
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose > :last-child {
+  margin-bottom: 0;
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4,
+.prose h5,
+.prose h6 {
+  margin: 2.5rem 0 0.75rem;
+  padding: 0;
+  border: 0;
+  font-family: var(--ap-font-display);
+  font-weight: 600;
+  color: var(--ap-on-surface);
+  line-height: 1.3;
+  scroll-margin-top: 1.5rem;
+  text-wrap: balance;
+}
+
+.prose h1 {
+  margin-top: 0;
+  font-size: 32px;
+  line-height: 40px;
+  letter-spacing: -0.4px;
+}
+
+.prose h2 {
+  margin-top: 2.75rem;
+  font-size: 22px;
+  line-height: 30px;
+  letter-spacing: -0.2px;
+}
+
+.prose h3 {
+  margin-top: 2rem;
+  font-size: 18px;
+  line-height: 26px;
+  letter-spacing: -0.1px;
+}
+
+.prose h4 {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.prose h5 {
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.prose h6 {
+  font-family: var(--ap-font-body);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  text-transform: uppercase;
+  color: var(--ap-on-surface-variant);
+}
+
+.prose p {
+  margin: 0 0 1.25rem;
+  font-family: var(--ap-font-body);
+  font-size: 16px;
+  line-height: 26px;
+  color: var(--ap-on-surface-variant);
+  text-wrap: pretty;
+}
+
+/* 首段（导语）用正文色，和设计稿一致 */
+.prose > p:first-child {
+  color: var(--ap-on-surface);
+}
+
+.prose strong {
+  font-weight: 600;
+  color: var(--ap-on-surface);
+}
+
+.prose em {
+  font-style: italic;
+}
+
+.prose del {
+  color: var(--ap-on-surface-variant);
+  opacity: 0.75;
+}
+
+.prose mark {
+  padding: 0 0.2em;
+  border-radius: 0.2em;
+  background: var(--ap-secondary-container);
+  color: var(--ap-on-secondary-container);
+}
+
+.prose a {
+  color: var(--ap-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--ap-primary) 45%, transparent);
+  text-underline-offset: 0.2em;
+  transition:
+    color 150ms var(--ap-ease-state),
+    text-decoration-color 150ms var(--ap-ease-state);
+}
+
+.prose a:hover {
+  text-decoration-color: currentColor;
+}
+
+.prose ul,
+.prose ol {
+  margin: 0 0 1.25rem;
+  padding-left: 1.5rem;
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li {
+  margin: 0.35rem 0;
+}
+
+.prose li::marker {
+  color: var(--ap-outline);
+}
+
+.prose li > ul,
+.prose li > ol {
+  margin: 0.35rem 0 0;
+}
+
+.prose li.task-list-item {
+  margin-left: -1.1rem;
+  list-style: none;
+}
+
+.prose li.task-list-item input {
+  margin-right: 0.5rem;
+}
+
+/* 块引用按设计稿当作提示卡（callout） */
+.prose blockquote {
+  margin: 1.5rem 0;
+  padding: 16px;
+  border: 1px solid var(--ap-outline-variant);
+  border-radius: 12px;
+  background: var(--ap-surface-container-low);
+  color: var(--ap-on-surface-variant);
+}
+
+.prose blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.prose hr {
+  margin: 2rem 0;
+  border: none;
+  border-top: 1px solid var(--ap-outline-variant);
+}
+
+.prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.5rem auto;
+  border: 1px solid var(--ap-outline-variant);
+  border-radius: 12px;
+}
+
+.prose svg:not(mjx-container svg, mjxcontainer svg, .MathJax svg) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.5rem auto;
+}
+
+.prose mjx-container,
+.prose mjxcontainer,
+.prose .MathJax {
+  display: inline;
+  margin: 0;
+}
+
+.prose mjx-container svg,
+.prose mjxcontainer svg,
+.prose .MathJax svg {
+  display: inline;
+  max-width: 100%;
+  margin: 0;
+}
+
+.prose mjx-container[display='true'],
+.prose mjxcontainer[display='true'],
+.prose .MathJax[display='true'] {
+  display: block;
+  margin: 1.5rem 0;
+  overflow-x: auto;
+  text-align: center;
+}
+
+/* 表格 */
+.prose table {
+  display: block;
+  width: 100%;
+  margin: 1.5rem 0;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.prose th,
+.prose td {
+  padding: 8px 12px;
+  border: 1px solid var(--ap-outline-variant);
+  text-align: left;
+}
+
+.prose th {
+  background: var(--ap-surface-container);
+  color: var(--ap-on-surface);
+  font-weight: 600;
+}
+
+.prose tbody tr:nth-child(even) {
+  background: var(--ap-surface-container-low);
+}
+
+/* 行内代码：设计稿里的描边胶囊 */
+.prose :not(pre) > code {
+  font-family: var(--ap-font-mono);
+  font-size: 0.875em;
+  padding: 2px 6px;
+  border: 1px solid var(--ap-outline-variant);
+  border-radius: 6px;
+  background: var(--ap-surface-container);
+  color: var(--ap-primary);
+  white-space: break-spaces;
+}
+
+/* mermaid */
+.prose .mermaid {
+  margin: 1.5rem 0;
+  padding: 16px;
+  overflow-x: auto;
+  border: 1px solid var(--ap-outline-variant);
+  border-radius: 12px;
+  background: var(--ap-surface-container-low);
+  text-align: center;
+}
+
+.prose .mermaid svg {
+  display: inline-block;
+  max-width: 100%;
+  height: auto;
+  margin: 0;
+}
+
+/* 代码块 */
+.prose pre {
+  margin: 1.5rem 0;
+  padding: 20px 24px;
+  overflow-x: auto;
+  border: 1px solid var(--ap-outline-variant);
+  border-radius: 12px;
+  background: var(--ap-surface-container-low);
+  font-family: var(--ap-font-mono);
+  font-size: 0.85rem;
+  line-height: 1.65;
+  -webkit-overflow-scrolling: touch;
+}
+
+.prose pre code {
+  display: block;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ap-on-surface-variant);
+  font: inherit;
+  white-space: pre;
+}
+
+.prose pre .line {
+  display: block;
+}
+
+@media (width < 640px) {
+  .page {
+    padding-inline: 16px;
+  }
+
+  .prose h2 {
+    font-size: 20px;
+    line-height: 28px;
+  }
+
+  .prose pre {
+    padding: 16px;
+    border-radius: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tag,
+  .prose a {
+    transition: none;
+  }
+}

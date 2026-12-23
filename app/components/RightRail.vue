@@ -1,8 +1,8 @@
 <!--
   RightRail —— 右侧固定导轨：承载扇形导航。
 
-  index-layout（文档列表：RightTabWithNav）与 slug-layout（文档锚点：TocFanNav）
-  都用它，这样"固定定位 + ClientOnly 包裹"只写一次。
+  index-layout（文档列表：RightTabWithNav）用它承载扇形导航，
+  这样"固定定位 + ClientOnly 包裹"只写一次。
 -->
 <script setup lang="ts">
 import { computed } from 'vue'

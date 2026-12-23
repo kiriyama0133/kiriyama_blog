@@ -22,5 +22,5 @@ export function useSiteMeta() {
     return value ? `${value} · ${siteName.value}` : siteName.value
   }
 
-  return { siteName, siteDescription, pageTitle }
+  return { siteDescription, pageTitle }
 }

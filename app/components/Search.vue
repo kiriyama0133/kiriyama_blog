@@ -11,10 +11,11 @@
         :aria-label="noResults ? $t('search.noResults') : $t('search.label')"
       />
       <input
+        ref="inputRef"
         v-model="store.keyword"
         :class="styles.search_input"
         type="search"
-        :placeholder="$t('search.placeholder')"
+        :placeholder="placeholder"
         :aria-label="$t('search.label')"
       />
       <!-- 防抖等待中：输入已经变了，结果还没跟上 -->
@@ -40,13 +41,39 @@
 </template>
 
 <script setup lang="ts">
+import { useFormatHotkey, useHotkey } from '@ark-ui/vue/hotkeys'
 import searchRight from '~/assets/image/glass-loupe-magnifying-2-svgrepo-com.svg'
 import searchWrong from '~/assets/image/glass-loupe-magnifying-svgrepo-com.svg'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useContentStore } from '~/stores/content'
 import styles from '~~/.storybook/modules/Search.module.scss'
 
 const store = useContentStore()
+const { t } = useI18n()
+
+const inputRef = ref<HTMLInputElement | null>(null)
+
+// 用 Ark UI 的 hotkey 格式化做平台感知（输出仍固定为 Ctrl+K，与注册的 ctrl+k 一致）
+const formatHotkey = useFormatHotkey()
+const shortcut = computed(() => formatHotkey.value('ctrl+k', { style: 'text', separator: '+' }))
+const placeholder = computed(() => t('search.placeholder', { shortcut: shortcut.value }))
+
+if (import.meta.client) {
+  useHotkey({
+    hotkey: 'ctrl+k',
+    label: t('search.label'),
+    options: {
+      preventDefault: true,
+      enableOnFormTags: true
+    },
+    action: () => {
+      const input = inputRef.value
+      if (!input) return
+      input.focus()
+      input.select()
+    }
+  })
+}
 
 // 有关键词、防抖已结束、且一条都没匹配上 → 搜索落空
 const noResults = computed(

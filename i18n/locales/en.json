@@ -16,7 +16,7 @@
     "empty": "No matching notes. Try another keyword or type."
   },
   "search": {
-    "placeholder": "Search notes…",
+    "placeholder": "Search notes… ({shortcut} to search)",
     "label": "Search notes",
     "noResults": "No matching content",
     "clear": "Clear search"
@@ -28,7 +28,6 @@
     "empty": "No types to filter yet"
   },
   "actions": {
-    "back": "Back",
     "share": "Share",
     "backToTop": "Back to top"
   },
@@ -39,6 +38,13 @@
   "card": {
     "defaultTitle": "Untitled",
     "defaultSummary": "No summary"
+  },
+  "articleContainer": {
+    "readNote": "Read note",
+    "readMinutes": "{minutes} min read"
+  },
+  "toc": {
+    "title": "On this page"
   },
   "chart": {
     "categoryTitle": "Category share"

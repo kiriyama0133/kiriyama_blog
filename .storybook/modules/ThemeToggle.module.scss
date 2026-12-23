@@ -1,10 +1,14 @@
 .theme-toggle {
   position: fixed;
-  /* 默认和 FloatingMenu 同一行；首页有固定筛选条时由 --floating-top 推开（见 main.css） */
+  /* 默认贴顶浮动；首页有固定筛选条时由 --floating-top 推开（见 main.css） */
   inset: var(--floating-top, 1rem) 0 auto 0;
   // 比首页固定筛选条(z-50)高：不让它的 backdrop-filter 把按钮糊掉
   z-index: 55;
   pointer-events: none;
+}
+
+.theme-toggle--inline {
+  display: inline-flex;
 }
 
 .theme-toggle__inner {

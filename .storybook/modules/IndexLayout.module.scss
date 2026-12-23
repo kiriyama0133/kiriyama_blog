@@ -1,0 +1,16 @@
+/*
+ * 首页右上角的明暗切换：固定贴页面右上角，与顶部筛选条同一行（筛选条内为右侧导轨留了空间）。
+ * 窄屏与右侧扇形导航（RightRail）一起收起，断点对齐 md（768px）。
+ */
+.theme-corner {
+  position: fixed;
+  top: 0.75rem;
+  right: 1rem;
+  z-index: 55;
+}
+
+@media (width < 768px) {
+  .theme-corner {
+    display: none;
+  }
+}

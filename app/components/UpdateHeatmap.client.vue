@@ -54,8 +54,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { cell, defineChart } from '@tanstack/charts'
+import type { ChartColorScale } from '@tanstack/charts'
 import { scaleBand } from '@tanstack/charts/scales/band'
-import { scaleLinear } from '@tanstack/charts/scales/linear'
 import { tooltip } from '@tanstack/charts/tooltip'
 import { Chart } from '@tanstack/charts/vue'
 import { useElementSize } from '@vueuse/core'
@@ -159,8 +159,32 @@ const calendarCells = computed<CalendarCellDatum[]>(() => {
   return items
 })
 
+/**
+ * 热力格子的连续色阶：0 → cold，maxCount → hot。
+ * 走自定义 color resolver，不额外引入 d3-scale；颜色仍由 CSS 变量读取的调色板决定。
+ */
+const heatColorScale: ChartColorScale = {
+  id: 'heat-gradient',
+  resolve: ({ values, range }) => {
+    const numeric = values.filter(
+      (value): value is number => typeof value === 'number' && Number.isFinite(value)
+    )
+    const upper = Math.max(1, ...numeric)
+    const cold = range?.[0] ?? palette.value.cold
+    const hot = range?.[1] ?? palette.value.hot
+    const mapColor = (count: number) => mixHex(cold, hot, Math.max(0, Math.min(1, count / upper)))
+    return {
+      type: 'continuous',
+      kind: 'continuous',
+      domain: [0, upper],
+      range: [cold, hot],
+      map: (value) => (typeof value === 'number' && Number.isFinite(value) ? mapColor(value) : cold)
+    }
+  }
+}
+
 const heatmapDefinition = computed(() => {
-  const { columns, xLabels, yLabels, maxCount } = grid.value
+  const { columns, xLabels, yLabels } = grid.value
   const weekKeys = Array.from({ length: columns }, (_, i) => `w${i}`)
   const monthLabelMap = new Map<string, string>(
     weekKeys.map((key, idx) => [key, xLabels[idx] ?? ''])
@@ -196,12 +220,10 @@ const heatmapDefinition = computed(() => {
           line: false,
           ticks: false
         }
-      },
-      color: {
-        scale: scaleLinear,
-        domain: [0, Math.max(1, maxCount)],
-        range: [palette.value.cold, palette.value.hot]
       }
+    },
+    color: {
+      resolver: heatColorScale
     },
     layout: {
       margin: { top: 4, right: 4, bottom: 20, left: 26 }

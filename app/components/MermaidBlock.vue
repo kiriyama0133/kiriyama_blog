@@ -2,7 +2,7 @@
   MermaidBlock —— 把 ```mermaid 代码块渲染成 SVG。
 -->
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { onMounted, ref, useId, watch } from 'vue'
 import { useTheme } from '~/composables/useTheme'
 
 const props = defineProps<{ code: string }>()
@@ -11,9 +11,12 @@ const { isDark } = useTheme()
 const el = ref<HTMLElement | null>(null)
 const failed = ref(false)
 
+// useId 每个组件实例唯一，拼上本实例的重绘序号，避免同页多图 render id 冲突
+const uid = useId().replace(/[^\w-]/g, '')
+let renderSeq = 0
+
 type Mermaid = typeof import('mermaid').default
 let mermaid: Mermaid | null = null
-let seq = 0
 
 async function render() {
   const target = el.value
@@ -27,7 +30,7 @@ async function render() {
       theme: isDark.value ? 'dark' : 'default'
     })
     // render 要求全局唯一 id（会往 body 塞同名隐藏元素）
-    const { svg } = await mermaid.render(`mermaid-${++seq}`, props.code)
+    const { svg } = await mermaid.render(`mermaid-${uid}-${++renderSeq}`, props.code)
     target.innerHTML = svg
     failed.value = false
   } catch (error) {

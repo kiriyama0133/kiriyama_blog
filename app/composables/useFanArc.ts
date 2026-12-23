@@ -10,7 +10,7 @@ import type { MaybeRefOrGetter } from 'vue'
  */
 export type FanOrientation = 'upright' | 'tangent' | 'radial'
 
-export interface FanArcOptions {
+interface FanArcOptions {
   /** 当前落在「前位」上的浮点索引 = 轨道位置 / itemHeight */
   progress: MaybeRefOrGetter<number>
   /** 每条在轨道上占的高度(px)：和 radius 一起决定角度步进 */
@@ -27,7 +27,7 @@ export interface FanArcOptions {
   fade: MaybeRefOrGetter<number>
 }
 
-export interface FanArcPosition {
+interface FanArcPosition {
   /** 条目中心在容器里的坐标(px) */
   x: number
   y: number
@@ -67,8 +67,7 @@ export function useFanArc(options: FanArcOptions) {
     const y = toValue(options.anchorY) - r * Math.sin(theta)
     const thetaDeg = (theta * 180) / Math.PI
     const orientation = toValue(options.orientation)
-    const rot =
-      orientation === 'upright' ? 0 : orientation === 'radial' ? thetaDeg - 90 : thetaDeg
+    const rot = orientation === 'upright' ? 0 : orientation === 'radial' ? thetaDeg - 90 : thetaDeg
     return {
       x,
       y,
@@ -76,7 +75,7 @@ export function useFanArc(options: FanArcOptions) {
       theta,
       thetaDeg,
       visible: Math.abs(theta) <= maxAngleRad.value,
-      distance: distanceOf(index),
+      distance: distanceOf(index)
     }
   }
 
@@ -92,9 +91,9 @@ export function useFanArc(options: FanArcOptions) {
     return {
       transform: transformOf(index),
       opacity: String(1 - toValue(options.fade) * pos.distance),
-      zIndex: String(1000 - Math.round(Math.abs(pos.thetaDeg))),
+      zIndex: String(1000 - Math.round(Math.abs(pos.thetaDeg)))
     }
   }
 
-  return { stepRad, stepDeg, maxAngleRad, angleOf, distanceOf, positionOf, transformOf, itemStyle }
+  return { stepDeg, distanceOf, itemStyle }
 }
