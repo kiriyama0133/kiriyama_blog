@@ -13,8 +13,7 @@
  * 产物根目录会补一个 .nojekyll，让 GitHub Pages 不改用 Jekyll 处理 `_nuxt/`。
  */
 import { spawnSync } from 'node:child_process'
-import { cpSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 const root = resolve(import.meta.dirname, '..')
@@ -69,7 +68,10 @@ const email =
   git(root, ['config', 'user.email']).stdout.trim() ||
   'github-actions[bot]@users.noreply.github.com'
 
-const staging = mkdtempSync(join(tmpdir(), 'kiriyama-blog-gh-pages-'))
+// 暂存目录优先放在项目 node_modules/.cache（/tmp 常常是容量很小的 tmpfs，装不下整站产物）
+const stagingParent = process.env.DEPLOY_TMPDIR || join(root, 'node_modules/.cache')
+mkdirSync(stagingParent, { recursive: true })
+const staging = mkdtempSync(join(stagingParent, 'gh-pages-'))
 try {
   cpSync(outputDir, staging, { recursive: true })
   run('git', ['init', '-q', '-b', 'gh-pages'], { cwd: staging })
