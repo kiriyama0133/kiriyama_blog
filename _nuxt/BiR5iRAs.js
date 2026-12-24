@@ -1,0 +1,1 @@
+import{B as e,S as t,W as n,b as r,f as i,h as a}from"./Bl4estmd.js";import{t as o}from"./BDNMzG2s.js";import{t as s}from"./CfUNR09Q.js";var c={class:`layout`},l={class:`layout-main`},u=o(t({__name:`default`,setup(t){return(t,o)=>(e(),a(`div`,c,[r(s),i(`main`,l,[n(t.$slots,`default`,{},void 0,!0)])]))}}),[[`__scopeId`,`data-v-d9237f26`]]);export{u as default};

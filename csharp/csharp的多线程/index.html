@@ -1,0 +1,1022 @@
+<!DOCTYPE html><html  lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>C#的多线程 · Blog</title><script type="importmap">{"imports":{"#entry":"/kiriyama_blog/_nuxt/fBUGzdU4.js"}}</script><script>(function(){try{var s=localStorage.getItem('blog-theme');var d=s?s==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;if(d)document.documentElement.classList.add('dark')}catch(e){}})()</script><style>._track_1y117_1{z-index:70;pointer-events:none;background-color:#0000;width:100%;height:3px;position:fixed;inset:0 0 auto}._bar_1y117_11{transform-origin:0;background:linear-gradient(90deg,var(--ui-accent),var(--ui-rail-thumb));will-change:transform;width:100%;height:100%;transition:transform 80ms linear}@media (prefers-reduced-motion:reduce){._bar_1y117_11{transition:none}}</style><style>._icon_omxjq_1{background-color:currentColor;flex:none;width:1rem;height:1rem;display:inline-block;-webkit-mask-position:50%;mask-position:50%;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}</style><style>._actions_1ludu_5{inset:var(--floating-top,1rem) 0 auto 0;z-index:55;pointer-events:none;position:fixed}._actions__inner_1ludu_12{pointer-events:none;justify-content:flex-end;align-items:center;gap:.75rem;display:flex}._actions__inner_1ludu_12>*{pointer-events:auto}</style><style>::-webkit-scrollbar{width:0;height:0;display:none}</style><style>._theme-toggle_1cvjr_2{inset:var(--floating-top,1rem) 0 auto 0;z-index:55;pointer-events:none;position:fixed}._theme-toggle--inline_1cvjr_10{display:inline-flex}._theme-toggle__inner_1cvjr_14{pointer-events:none;justify-content:flex-end;display:flex}._theme-toggle__btn_1cvjr_20{pointer-events:auto;justify-content:center;align-items:center;display:flex}._theme-toggle__icon_1cvjr_27{background-color:currentColor;flex:none;width:1rem;height:1rem;display:inline-block;-webkit-mask-position:50%;mask-position:50%;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}</style><style>._toc_1eyti_6{flex-direction:column;gap:16px;display:flex}._title_1eyti_12{font-family:var(--ap-font-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ap-on-surface-variant);font-size:12px;font-weight:400;line-height:16px}._nav_1eyti_22{border-left:1px solid var(--ap-outline-variant);padding-left:16px}._list_1eyti_27{flex-direction:column;gap:8px;margin:0;padding:0;list-style:none;display:flex}._item_1eyti_36{margin:0}._link_1eyti_40{font-family:var(--ap-font-body);letter-spacing:.15px;color:var(--ap-on-surface-variant);padding-left:calc((var(--depth,2) - 2)*.75rem);transition:color .15s var(--ap-ease-state);font-size:13px;font-weight:500;line-height:18px;text-decoration:none;display:block}._link_1eyti_40:hover{color:var(--ap-on-surface)}._link_1eyti_40[data-active]{color:var(--ap-primary)}._link_1eyti_40:focus-visible{outline:2px solid var(--ap-primary);outline-offset:2px;border-radius:6px}@media (prefers-reduced-motion:reduce){._link_1eyti_40{transition:none}}</style><style>._page_jx7z0_4{--ap-surface:#fff8f5;--ap-on-surface:#1f1b17;--ap-on-surface-variant:#50453b;--ap-outline:#82756a;--ap-outline-variant:#d4c4b7;--ap-surface-container-lowest:#fff;--ap-surface-container-low:#fcf2eb;--ap-surface-container:#f6ece6;--ap-surface-container-high:#f0e6e0;--ap-surface-container-highest:#eae1db;--ap-primary:#7d562d;--ap-on-primary:#fff;--ap-secondary-container:#f8dbc2;--ap-on-secondary-container:#745f4b;--ap-font-display:"Jost", "Instrument Sans", "Inter", "PingFang SC", "Noto Sans SC", sans-serif;--ap-font-body:"Instrument Sans", "Inter", "PingFang SC", "Noto Sans SC", sans-serif;--ap-font-mono:"Spline Sans Mono", "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;--ap-ease-state:cubic-bezier(.2, 0, 0, 1);width:100%;max-width:72rem;font-family:var(--ap-font-body);color:var(--ap-on-surface);margin-inline:auto;padding:4.5rem 24px 4rem}._page_jx7z0_4,.dark ._page_jx7z0_4{--ap-primary-container:#d4a373;--ap-on-primary-container:#5b3912}.dark ._page_jx7z0_4{--ap-surface:#17130f;--ap-on-surface:#eae1db;--ap-on-surface-variant:#d4c4b7;--ap-outline:#9c8e82;--ap-outline-variant:#50453b;--ap-surface-container-lowest:#110d0a;--ap-surface-container-low:#1f1b17;--ap-surface-container:#231f1b;--ap-surface-container-high:#2e2925;--ap-surface-container-highest:#393430;--ap-primary:#f2be8c;--ap-on-primary:#482904;--ap-secondary-container:#594533;--ap-on-secondary-container:#ceb49c}._grid_jx7z0_60{grid-template-columns:minmax(0,1fr);align-items:start;gap:32px;display:grid}@media (width>=1024px){._grid_jx7z0_60{grid-template-columns:minmax(0,1fr) 14rem;gap:48px}}._aside_jx7z0_74{padding-top:3rem;position:sticky;top:2rem}@media (width<1024px){._aside_jx7z0_74{display:none}}._article_jx7z0_86{flex-direction:column;gap:32px;width:100%;max-width:72ch;display:flex}._header_jx7z0_95{border-bottom:1px solid var(--ap-outline-variant);flex-direction:column;gap:16px;padding-bottom:24px;display:flex}._title_jx7z0_103{font-family:var(--ap-font-display);letter-spacing:-.25px;color:var(--ap-on-surface);text-wrap:balance;margin:0;font-size:30px;font-weight:600;line-height:38px}@media (width>=768px){._title_jx7z0_103{letter-spacing:-.5px;font-size:40px;line-height:48px}}._meta_jx7z0_121{font-family:var(--ap-font-body);letter-spacing:.2px;font-variant-numeric:tabular-nums;color:var(--ap-on-surface-variant);font-size:12px;font-weight:400;line-height:16px}._meta_jx7z0_121,._tags_jx7z0_135{flex-wrap:wrap;align-items:center;gap:8px;display:flex}._tags_jx7z0_135{padding-top:4px}._tag_jx7z0_135{border:1px solid var(--ap-outline-variant);background:var(--ap-surface-container);color:var(--ap-on-surface-variant);font-family:var(--ap-font-body);letter-spacing:.2px;transition:border-color .15s var(--ap-ease-state),color .15s var(--ap-ease-state);border-radius:6px;align-items:center;padding:4px 10px;font-size:12px;font-weight:400;line-height:16px;display:inline-flex}._tag_jx7z0_135:hover{border-color:var(--ap-primary);color:var(--ap-primary)}._prose_jx7z0_165{font-family:var(--ap-font-body);color:var(--ap-on-surface-variant);font-size:16px;line-height:26px}._prose_jx7z0_165>:first-child{margin-top:0}._prose_jx7z0_165>:last-child{margin-bottom:0}._prose_jx7z0_165 h1,._prose_jx7z0_165 h2,._prose_jx7z0_165 h3,._prose_jx7z0_165 h4,._prose_jx7z0_165 h5,._prose_jx7z0_165 h6{font-family:var(--ap-font-display);color:var(--ap-on-surface);text-wrap:balance;border:0;margin:2.5rem 0 .75rem;padding:0;scroll-margin-top:1.5rem;font-weight:600;line-height:1.3}._prose_jx7z0_165 h1{letter-spacing:-.4px;margin-top:0;font-size:32px;line-height:40px}._prose_jx7z0_165 h2{letter-spacing:-.2px;margin-top:2.75rem;font-size:22px;line-height:30px}._prose_jx7z0_165 h3{letter-spacing:-.1px;margin-top:2rem;font-size:18px;line-height:26px}._prose_jx7z0_165 h4{font-size:16px;line-height:24px}._prose_jx7z0_165 h5{font-size:15px;line-height:22px}._prose_jx7z0_165 h6{letter-spacing:.2px;text-transform:uppercase;font-size:12px;font-weight:500;line-height:16px}._prose_jx7z0_165 h6,._prose_jx7z0_165 p{font-family:var(--ap-font-body);color:var(--ap-on-surface-variant)}._prose_jx7z0_165 p{text-wrap:pretty;margin:0 0 1.25rem;font-size:16px;line-height:26px}._prose_jx7z0_165 strong,._prose_jx7z0_165>p:first-child{color:var(--ap-on-surface)}._prose_jx7z0_165 strong{font-weight:600}._prose_jx7z0_165 em{font-style:italic}._prose_jx7z0_165 del{color:var(--ap-on-surface-variant);opacity:.75}._prose_jx7z0_165 mark{background:var(--ap-secondary-container);color:var(--ap-on-secondary-container);border-radius:.2em;padding:0 .2em}._prose_jx7z0_165 a{color:var(--ap-primary);text-decoration:underline;text-decoration-thickness:1px;-webkit-text-decoration-color:color-mix(in srgb,var(--ap-primary) 45%,transparent);text-decoration-color:color-mix(in srgb,var(--ap-primary) 45%,transparent);text-underline-offset:.2em;transition:color .15s var(--ap-ease-state),text-decoration-color .15s var(--ap-ease-state)}._prose_jx7z0_165 a:hover{text-decoration-color:currentColor}._prose_jx7z0_165 ol,._prose_jx7z0_165 ul{margin:0 0 1.25rem;padding-left:1.5rem}._prose_jx7z0_165 ul{list-style:outside}._prose_jx7z0_165 ol{list-style:decimal}._prose_jx7z0_165 li{margin:.35rem 0}._prose_jx7z0_165 li::marker{color:var(--ap-outline)}._prose_jx7z0_165 li>ol,._prose_jx7z0_165 li>ul{margin:.35rem 0 0}._prose_jx7z0_165 li._task-list-item_jx7z0_313{margin-left:-1.1rem;list-style:none}._prose_jx7z0_165 li._task-list-item_jx7z0_313 input{margin-right:.5rem}._prose_jx7z0_165 blockquote{border:1px solid var(--ap-outline-variant);background:var(--ap-surface-container-low);color:var(--ap-on-surface-variant);border-radius:12px;margin:1.5rem 0;padding:16px}._prose_jx7z0_165 blockquote>:last-child{margin-bottom:0}._prose_jx7z0_165 hr{border:none;border-top:1px solid var(--ap-outline-variant);margin:2rem 0}._prose_jx7z0_165 img{border:1px solid var(--ap-outline-variant);border-radius:12px}._prose_jx7z0_165 img,._prose_jx7z0_165 svg:not(mjx-container svg,mjxcontainer svg,._MathJax_jx7z0_351 svg){max-width:100%;height:auto;margin:1.5rem auto;display:block}._prose_jx7z0_165 ._MathJax_jx7z0_351,._prose_jx7z0_165 mjx-container,._prose_jx7z0_165 mjxcontainer{margin:0;display:inline}._prose_jx7z0_165 ._MathJax_jx7z0_351 svg,._prose_jx7z0_165 mjx-container svg,._prose_jx7z0_165 mjxcontainer svg{max-width:100%;margin:0;display:inline}._prose_jx7z0_165 ._MathJax_jx7z0_351[display=true],._prose_jx7z0_165 mjx-container[display=true],._prose_jx7z0_165 mjxcontainer[display=true]{text-align:center;margin:1.5rem 0;display:block;overflow-x:auto}._prose_jx7z0_165 table{border-collapse:collapse;width:100%;margin:1.5rem 0;font-size:.875rem;display:block;overflow-x:auto}._prose_jx7z0_165 td,._prose_jx7z0_165 th{border:1px solid var(--ap-outline-variant);text-align:left;padding:8px 12px}._prose_jx7z0_165 th{background:var(--ap-surface-container);color:var(--ap-on-surface);font-weight:600}._prose_jx7z0_165 tbody tr:nth-child(2n){background:var(--ap-surface-container-low)}._prose_jx7z0_165 :not(pre)>code{font-family:var(--ap-font-mono);border:1px solid var(--ap-outline-variant);background:var(--ap-surface-container);color:var(--ap-primary);white-space:break-spaces;border-radius:6px;padding:2px 6px;font-size:.875em}._prose_jx7z0_165 ._mermaid_jx7z0_422{border:1px solid var(--ap-outline-variant);background:var(--ap-surface-container-low);text-align:center;border-radius:12px;margin:1.5rem 0;padding:16px;overflow-x:auto}._prose_jx7z0_165 ._mermaid_jx7z0_422 svg{max-width:100%;height:auto;margin:0;display:inline-block}._prose_jx7z0_165 pre{border:1px solid var(--ap-outline-variant);background:var(--ap-surface-container-low);font-family:var(--ap-font-mono);-webkit-overflow-scrolling:touch;border-radius:12px;margin:1.5rem 0;padding:20px 24px;font-size:.85rem;line-height:1.65;overflow-x:auto}._prose_jx7z0_165 pre code{color:var(--ap-on-surface-variant);font:inherit;white-space:pre;background:0 0;border:none;border-radius:0;padding:0;display:block}._prose_jx7z0_165 pre ._line_jx7z0_464{display:block}@media (width<640px){._page_jx7z0_4{padding-inline:16px}._prose_jx7z0_165 h2{font-size:20px;line-height:28px}._prose_jx7z0_165 pre{border-radius:10px;padding:16px}}@media (prefers-reduced-motion:reduce){._prose_jx7z0_165 a,._tag_jx7z0_135{transition:none}}</style><style>._back-to-top_1f5g5_1{z-index:40;pointer-events:none;position:fixed;inset:auto 0 1rem}._back-to-top__inner_1f5g5_8{justify-content:flex-start;display:flex}._back-to-top__btn_1f5g5_13{pointer-events:auto;align-items:center;gap:.4rem;font-size:.8125rem;line-height:1;display:inline-flex;box-shadow:0 10px 24px -14px #00000080}._back-to-top__icon_1f5g5_23{background-color:currentColor;flex:none;width:1rem;height:1rem;display:inline-block;-webkit-mask-position:50%;mask-position:50%;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}@media (width<640px){._back-to-top__label_1f5g5_38{display:none}}._btt-enter-active_1f5g5_42,._btt-leave-active_1f5g5_43{transition:opacity .22s,transform .22s}._btt-enter-from_1f5g5_47,._btt-leave-to_1f5g5_48{opacity:0;transform:translateY(.5rem)}</style><style>._group_n7pla_2{pointer-events:none;z-index:60!important}._toast_n7pla_7{background-color:var(--ui-toast-bg);color:var(--ui-toast-text);white-space:nowrap;pointer-events:none;border-radius:.5rem;padding:.4rem .9rem;font-size:.8125rem;line-height:1.4;transition:opacity .2s,transform .2s;box-shadow:0 10px 24px -14px #00000080}._toast_n7pla_7[data-state=open]{opacity:1;transform:translateY(0)}._toast_n7pla_7[data-state=closed]{opacity:0;transform:translateY(.4rem)}._description_n7pla_29{margin:0}</style><style>._prose-pre-wrap_ffgww_1{position:relative}._prose-pre-wrap_ffgww_1:focus-within ._prose-pre-run-btn_ffgww_4,._prose-pre-wrap_ffgww_1:hover ._prose-pre-run-btn_ffgww_4{opacity:1}._prose-pre-run-btn_ffgww_4{z-index:10;border:1px solid var(--ui-line);background-color:var(--ui-canvas);height:1.85rem;color:var(--ui-text-muted);cursor:pointer;opacity:.85;border-radius:.5rem;align-items:center;gap:.35rem;padding:0 .65rem;font-size:.75rem;font-weight:500;transition:opacity .18s,background-color .18s,color .18s,border-color .18s;display:inline-flex;position:absolute;top:.625rem;right:.625rem}._prose-pre-run-btn_ffgww_4:hover{opacity:1;color:var(--ui-text-strong);background-color:var(--ui-btn-hover);border-color:var(--ui-accent)}._prose-pre-run-btn__icon_ffgww_35{background-color:currentColor;flex-shrink:0;width:.875rem;height:.875rem;display:inline-block;-webkit-mask-position:50%;mask-position:50%;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}</style><link rel="stylesheet" href="/kiriyama_blog/_nuxt/entry.BHQEgyF7.css" crossorigin><link rel="stylesheet" href="/kiriyama_blog/_nuxt/ThemeToggle.M0Mpr0CT.css" crossorigin><link rel="preload" as="fetch" crossorigin="anonymous" href="/kiriyama_blog/csharp/csharp%E7%9A%84%E5%A4%9A%E7%BA%BF%E7%A8%8B/_payload.json?_b=f83df91a-5566-403a-b95c-f16c9f46516f"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/fBUGzdU4.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/hePW80VL.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/C3qtY4cw.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/Bl4estmd.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/ocfzQCWg.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/rxhDcyfF.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/C4G3A1dn.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/M4nz28fu.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/YDBghbio.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/eMYoeSD6.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/D2gSvvR7.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/O9GC8j7_.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/28gSdto3.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/DOx18nNi.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/BSuQvnIW.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/BDNMzG2s.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/CfUNR09Q.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/CI3wcwHH.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/mNeLXqDR.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/CtFdcn5p.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/BY4BXfBu.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/CNs_Ozdc.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/BQy88WR4.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/DHdZyDbI.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/KuxNG4sN.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/BRyxyU3U.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/CJy5DcRH.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/UpYVOY-g.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/CqA9EzT0.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/CGP3DFvH.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/F8hUgrE7.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/BK8BxGnF.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/BqbBcfhP.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/BQwIbreJ.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/B6Ylq4JW.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/gF26H6DH.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/BL8MMPsv.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/DK5PwAjz.js"><link rel="modulepreload" as="script" crossorigin href="/kiriyama_blog/_nuxt/CD3XBjCw.js"><script type="module" src="/kiriyama_blog/_nuxt/fBUGzdU4.js" crossorigin></script><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/BiR5iRAs.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/B9Q_4-vp.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/ClWow3cP.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/aLMZ-UOZ.js"><link rel="prefetch" as="style" crossorigin href="/kiriyama_blog/_nuxt/vs.CmW0ymv_.css"><link rel="prefetch" as="style" crossorigin href="/kiriyama_blog/_nuxt/editor.BMKeZJcb.css"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/BRfUFKMc.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/AtuNxn9T.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/4_vjQ16d.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/Bj9EwVy8.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/BE4YVDWY.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/CvDoa17S.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/BEnEuO1r.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/D2RYeBm1.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/CVakbaMf.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/CDDhF-DF.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/B6qvc6HY.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/BiwrA3wG.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/C9pJdRaI.js"><link rel="prefetch" as="style" crossorigin href="/kiriyama_blog/_nuxt/GsapMarquee.DCAqsPlt.css"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/nZvOVSqb.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/bUWZezxR.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/nFgufRRY.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/CFQBhRys.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/CSHLRm9Z.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/BTpjatri.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/CO6BGHLq.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/B0bGDsyE.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/DjA7ziOH.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/skB6XWPp.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/_71o8bJG.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/DsF7k-Jl.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/BiN0pb73.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/KFHd8h2m.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/D3q5oLL1.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/CboXJgHh.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/DufQTNos.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/Dy-Kn_BL.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/BA2Z7Zms.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/7txqcVWA.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/BTFiFOdz.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/Dp7h8rVn.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/ClcgRfgt.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/DS17s2tU.js"><link rel="prefetch" as="script" crossorigin href="/kiriyama_blog/_nuxt/U89ocWQO.js"><link rel="icon" type="image/x-icon" href="/kiriyama_blog/favicon.ico"><meta property="og:title" content="C#的多线程"><meta property="og:type" content="article"></head><body><div id="__nuxt"><!--[--><div></div><span></span><div class="layout" data-v-c3235cfe><div class="_actions_1ludu_5" data-v-c3235cfe><div class="_actions__inner_1ludu_12 container" data-v-c3235cfe><button type="button" class="btn shadow-lg flex items-center justify-center" title="分享" aria-label="分享" data-v-c3235cfe><span class="_icon_omxjq_1" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Generator:%20SVG%20Repo%20Mixer%20Tools%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2016%2016&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M11%206C12.6569%206%2014%204.65685%2014%203C14%201.34315%2012.6569%200%2011%200C9.34315%200%208%201.34315%208%203C8%203.22371%208.02449%203.44169%208.07092%203.65143L4.86861%205.65287C4.35599%205.24423%203.70652%205%203%205C1.34315%205%200%206.34315%200%208C0%209.65685%201.34315%2011%203%2011C3.70652%2011%204.35599%2010.7558%204.86861%2010.3471L8.07092%2012.3486C8.02449%2012.5583%208%2012.7763%208%2013C8%2014.6569%209.34315%2016%2011%2016C12.6569%2016%2014%2014.6569%2014%2013C14%2011.3431%2012.6569%2010%2011%2010C10.2935%2010%209.644%2010.2442%209.13139%2010.6529L5.92908%208.65143C5.97551%208.44169%206%208.22371%206%208C6%207.77629%205.97551%207.55831%205.92908%207.34857L9.13139%205.34713C9.644%205.75577%2010.2935%206%2011%206Z&#39;%20fill=&#39;%23000000&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Generator:%20SVG%20Repo%20Mixer%20Tools%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2016%2016&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M11%206C12.6569%206%2014%204.65685%2014%203C14%201.34315%2012.6569%200%2011%200C9.34315%200%208%201.34315%208%203C8%203.22371%208.02449%203.44169%208.07092%203.65143L4.86861%205.65287C4.35599%205.24423%203.70652%205%203%205C1.34315%205%200%206.34315%200%208C0%209.65685%201.34315%2011%203%2011C3.70652%2011%204.35599%2010.7558%204.86861%2010.3471L8.07092%2012.3486C8.02449%2012.5583%208%2012.7763%208%2013C8%2014.6569%209.34315%2016%2011%2016C12.6569%2016%2014%2014.6569%2014%2013C14%2011.3431%2012.6569%2010%2011%2010C10.2935%2010%209.644%2010.2442%209.13139%2010.6529L5.92908%208.65143C5.97551%208.44169%206%208.22371%206%208C6%207.77629%205.97551%207.55831%205.92908%207.34857L9.13139%205.34713C9.644%205.75577%2010.2935%206%2011%206Z&#39;%20fill=&#39;%23000000&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span></button><div class="_theme-toggle--inline_1cvjr_10" data-v-c3235cfe><div class=""><span></span></div></div></div></div><main class="layout-main" data-v-c3235cfe><!--[--><div class="_page_jx7z0_4"><div class="_grid_jx7z0_60"><article class="_article_jx7z0_86"><header class="_header_jx7z0_95"><h1 class="_title_jx7z0_103">C#的多线程</h1><!----><!----></header><div class="_prose_jx7z0_165 markdown-body"><div><h2 id="基础知识"><a href="#基础知识"><!--[-->基础知识<!--]--></a></h2><p><!--[-->线程上下文：是操作系统内核为每个线程维护的一个数据结构，记录了线程<strong><!--[-->暂停执行时<!--]--></strong>的完整状态。当<strong><!--[-->操作系统决定切换正在运行的线程时<!--]--></strong>，它必须保存当前线程的上下文，并加载下一个线程的上下文——这个过程称为<strong><!--[-->上下文切换（Context Switch）<!--]--></strong>。<!--]--></p><p><!--[-->包含内容：<!--]--></p><table><!--[--><thead><!--[--><tr><!--[--><th><!--[-->类别<!--]--></th><th><!--[-->内容<!--]--></th><th><!--[-->作用<!--]--></th><!--]--></tr><!--]--></thead><tbody><!--[--><tr><!--[--><td><!--[--><strong><!--[-->CPU 寄存器<!--]--></strong><!--]--></td><td><!--[-->程序计数器（PC）、栈指针（SP）、通用寄存器等<!--]--></td><td><!--[-->决定线程“从哪里继续执行”<!--]--></td><!--]--></tr><tr><!--[--><td><!--[--><strong><!--[-->内核栈<!--]--></strong><!--]--></td><td><!--[-->线程在内核态执行时的<strong><!--[-->调用栈<!--]--></strong><!--]--></td><td><!--[-->存储系统调用、<strong><!--[-->中断处理<!--]--></strong>的信息<!--]--></td><!--]--></tr><tr><!--[--><td><!--[--><strong><!--[-->线程环境块（TEB）<!--]--></strong><!--]--></td><td><!--[-->线程<strong><!--[-->局部存储<!--]--></strong>（TLS）、异常处理链等<!--]--></td><td><!--[-->记录线程特有的数据<!--]--></td><!--]--></tr><tr><!--[--><td><!--[--><strong><!--[-->安全上下文<!--]--></strong><!--]--></td><td><!--[-->访问令牌、权限信息<!--]--></td><td><!--[-->决定线程能访问哪些资源<!--]--></td><!--]--></tr><tr><!--[--><td><!--[--><strong><!--[-->浮点/向量寄存器<!--]--></strong><!--]--></td><td><!--[-->SSE、AVX 等寄存器状态<!--]--></td><td><!--[-->支持浮点运算和 SIMD 指令<!--]--></td><!--]--></tr><tr><!--[--><td><!--[-->线程上下文是操作系统级别的，每个线程都有自己的上下文。<!--]--></td><td><!--[--><!--]--></td><td><!--[--><!--]--></td><!--]--></tr><!--]--></tbody><!--]--></table><p><!--[-->上下文切换发生在时间片耗尽、阻塞、优先级抢占、显式让出等情况。<!--]--></p><div class="mermaid" style=""></div><p><!--[-->在Windows上，一次线程上下文切换需要 <strong><!--[-->几百纳秒到几微秒<!--]--></strong>，但如果<strong><!--[-->涉及跨进程切换<!--]--></strong>，开销会更大。其代价主要来自：<!--]--></p><table><!--[--><thead><!--[--><tr><!--[--><th><!--[-->开销来源<!--]--></th><th><!--[-->说明<!--]--></th><!--]--></tr><!--]--></thead><tbody><!--[--><tr><!--[--><td><!--[--><strong><!--[-->模式切换<!--]--></strong><!--]--></td><td><!--[-->从用户态切换到内核态（反之亦然），涉及权限检查和栈切换<!--]--></td><!--]--></tr><tr><!--[--><td><!--[--><strong><!--[-->寄存器保存/恢复<!--]--></strong><!--]--></td><td><!--[-->需要保存/加载几十个寄存器的值<!--]--></td><!--]--></tr><tr><!--[--><td><!--[--><strong><!--[-->TLB 刷新<!--]--></strong><!--]--></td><td><!--[-->切换到不同进程时，CPU 的地址转换缓存（TLB）会失效，导致后续内存访问变慢<!--]--></td><!--]--></tr><tr><!--[--><td><!--[--><strong><!--[-->CPU 缓存污染<!--]--></strong><!--]--></td><td><!--[-->新线程的代码和数据会挤掉旧线程的缓存内容<!--]--></td><!--]--></tr><tr><!--[--><td><!--[--><strong><!--[-->调度器决策<!--]--></strong><!--]--></td><td><!--[-->操作系统需要运行调度算法决定下一个运行哪个线程<!--]--></td><!--]--></tr><!--]--></tbody><!--]--></table><h2 id="代码相关"><a href="#代码相关"><!--[-->代码相关<!--]--></a></h2><h3 id="原子操作和锁"><a href="#原子操作和锁"><!--[-->原子操作和锁<!--]--></a></h3><p><!--[-->硬件层面的线程和软件层面的线程：<!--]--></p><div class="mermaid" style=""></div><p><!--[-->CPU亲和性：是指<strong><!--[-->线程是否倾向于（或被强制）在同一个 CPU 核心上反复运行<!--]--></strong>，这个主要是为了更加合理的使用CPU的多级缓存性质。每个核心有自己的 L1/L2 缓存：<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-c shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span class="sJ8bj">// 当线程在核心1上运行时
+</span></span><span class="line" line="2"><span class="sVt8B">线程访问数据 → 数据加载到核心1的 L1</span><span class="szBVR">/</span><span class="sVt8B">L2 缓存
+</span></span><span class="line" line="3"><span emptylineplaceholder="true">
+</span></span><span class="line" line="4"><span class="sJ8bj">// 如果线程切换到核心2
+</span></span><span class="line" line="5"><span class="sVt8B">数据不在核心2的缓存中 → 缓存未命中（Cache Miss）
+</span></span><span class="line" line="6"><span class="sVt8B">需要从 L3 或内存重新加载 → 延迟增加 </span><span class="sj4cs">10</span><span class="szBVR">-</span><span class="sj4cs">100</span><span class="sVt8B"> 倍
+</span></span></code><!--]--></pre></div><p><!--[-->线程频繁迁移会导致<strong><!--[-->缓存未命中率飙升<!--]--></strong>，<strong><!--[-->那些被高频访问、并且访问模式呈现强局部性的数据<!--]--></strong>，从亲和性中获益最大。如果一个数据只被一个线程给访问的话，可以完全驻留在该核心的 L1/L2 缓存中。<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>// 场景：每个线程维护自己的计数器
+</span></span><span class="line" line="2"><span>class PerThreadData
+</span></span><span class="line" line="3"><span>{
+</span></span><span class="line" line="4"><span>    // 线程局部存储（TLS）
+</span></span><span class="line" line="5"><span>    [ThreadStatic]
+</span></span><span class="line" line="6"><span>    private static long _requestCount;
+</span></span><span class="line" line="7"><span>    
+</span></span><span class="line" line="8"><span>    [ThreadStatic]
+</span></span><span class="line" line="9"><span>    private static long _cacheHitCount;
+</span></span><span class="line" line="10"><span>    
+</span></span><span class="line" line="11"><span>    public static void ProcessRequest()
+</span></span><span class="line" line="12"><span>    {
+</span></span><span class="line" line="13"><span>        // 这些变量完全驻留在当前核心的缓存中
+</span></span><span class="line" line="14"><span>        // 绑定核心后，L1/L2 命中率接近 100%
+</span></span><span class="line" line="15"><span>        _requestCount++;
+</span></span><span class="line" line="16"><span>        
+</span></span><span class="line" line="17"><span>        if (IsCacheHit())
+</span></span><span class="line" line="18"><span>            _cacheHitCount++;
+</span></span><span class="line" line="19"><span>        
+</span></span><span class="line" line="20"><span>        // 计算命中率
+</span></span><span class="line" line="21"><span>        double hitRate = (double)_cacheHitCount / _requestCount;
+</span></span><span class="line" line="22"><span>    }
+</span></span><span class="line" line="23"><span>}
+</span></span></code><!--]--></pre></div><p><!--[-->这种模式我们可以从其他的应用中得到启发，典型的就是Redis6.0之前，虽然它是单线程，但是它的性能很强，主要就是因为redis使用饿了单线程的事件循环，核心数据完全绑定在一个核心上，获得了极高的缓存命中率。多线程版本虽然提高了吞吐，但引入了更多的缓存一致性开销。<!--]--></p><p><!--[-->这里是判断是否需要亲和性的方法：<!--]--></p><table><!--[--><thead><!--[--><tr><!--[--><th><!--[-->问题<!--]--></th><th><!--[-->是<!--]--></th><th><!--[-->否<!--]--></th><!--]--></tr><!--]--></thead><tbody><!--[--><tr><!--[--><td><!--[-->数据被单一线程独占访问？<!--]--></td><td><!--[-->✅ 强烈建议<!--]--></td><td><!--[-->考虑 Per-CPU 拆分<!--]--></td><!--]--></tr><tr><!--[--><td><!--[-->访问频率 &gt; 10万次/秒？<!--]--></td><td><!--[-->✅ 建议<!--]--></td><td><!--[-->收益不明显<!--]--></td><!--]--></tr><tr><!--[--><td><!--[-->数据大小 &lt; L2 缓存（256KB）？<!--]--></td><td><!--[-->✅ 可完全缓存<!--]--></td><td><!--[-->可能溢出到 L3<!--]--></td><!--]--></tr><tr><!--[--><td><!--[-->多线程高频写入同一缓存行？<!--]--></td><td><!--[-->⚠️ 应避免<!--]--></td><td><!--[-->考虑缓存行对齐<!--]--></td><!--]--></tr><tr><!--[--><td><!--[-->只是偶尔读取的配置数据？<!--]--></td><td><!--[-->❌ 不需要<!--]--></td><td><!--[-->无收益<!--]--></td><!--]--></tr><!--]--></tbody><!--]--></table><p><!--[-->我们在.NET中可以设置线程的亲和性：<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>using System.Diagnostics;
+</span></span><span class="line" line="2"><span>using System.Runtime.InteropServices;
+</span></span><span class="line" line="3"><span emptylineplaceholder="true">
+</span></span><span class="line" line="4"><span>// Windows 上的线程亲和性设置
+</span></span><span class="line" line="5"><span>public static void SetThreadAffinity(int coreIndex)
+</span></span><span class="line" line="6"><span>{
+</span></span><span class="line" line="7"><span>    var process = Process.GetCurrentProcess();
+</span></span><span class="line" line="8"><span>    var thread = Process.GetCurrentProcess().Threads[0];
+</span></span><span class="line" line="9"><span>    
+</span></span><span class="line" line="10"><span>    // 设置线程的亲和性掩码（第 coreIndex 位为 1）
+</span></span><span class="line" line="11"><span>    var affinityMask = (IntPtr)(1L &lt;&lt; coreIndex);
+</span></span><span class="line" line="12"><span>    thread.ProcessorAffinity = affinityMask;
+</span></span><span class="line" line="13"><span>}
+</span></span></code><!--]--></pre></div><p><!--[-->我们需要了解锁在系统内核中的原生形态，常见的锁以及锁不可用的时候，等待线程的行为模式。
+互斥锁的实现是 <strong><!--[-->线程阻塞和唤醒<!--]--></strong> ：<!--]--></p><div class="mermaid" style=""></div><p><!--[-->因此一个核心如果其中的线程在运行的时候，进不去临界区，就会进入休眠，然后内核调用上下文切换进执行其他线程的任务，这个是比较基础的单核CPU的模型，这个调度的目的也是为了防止CPU空转。<!--]--></p><p><!--[-->自旋锁是一种线程同步机制，当线程<strong><!--[-->尝试获取已被占用的锁时<!--]--></strong>，它不会进入休眠状态，而是在一个循环中<strong><!--[-->不断检查<!--]--></strong>锁是否可用——这个过程称为&quot;自旋&quot;。
+和互斥不同，互斥如果锁不可用就会去进入等待队列，但是自旋如果不可用就会循环检查锁状态。但最重要的是，自旋的时候会一直消耗着CPU，会一直保持着用户态，不会出现陷入内核态的情况。因此没有用户态切换延迟！<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>public struct SimpleSpinLock
+</span></span><span class="line" line="2"><span>{
+</span></span><span class="line" line="3"><span>    private int _lock;  // 0 = 空闲, 1 = 占用
+</span></span><span class="line" line="4"><span>    
+</span></span><span class="line" line="5"><span>    public void Enter()
+</span></span><span class="line" line="6"><span>    {
+</span></span><span class="line" line="7"><span>        // 自旋：不断尝试获取锁
+</span></span><span class="line" line="8"><span>        while (Interlocked.CompareExchange(ref _lock, 1, 0) != 0)
+</span></span><span class="line" line="9"><span>        {
+</span></span><span class="line" line="10"><span>            // 锁被占用，继续循环等待
+</span></span><span class="line" line="11"><span>            // 可选：短暂停顿，避免过度消耗CPU
+</span></span><span class="line" line="12"><span>            Thread.SpinWait(10);
+</span></span><span class="line" line="13"><span>        }
+</span></span><span class="line" line="14"><span>    }
+</span></span><span class="line" line="15"><span>    
+</span></span><span class="line" line="16"><span>    public void Exit()
+</span></span><span class="line" line="17"><span>    {
+</span></span><span class="line" line="18"><span>        // 原子释放锁
+</span></span><span class="line" line="19"><span>        Interlocked.Exchange(ref _lock, 0);
+</span></span><span class="line" line="20"><span>    }
+</span></span><span class="line" line="21"><span>}
+</span></span><span class="line" line="22"><span emptylineplaceholder="true">
+</span></span><span class="line" line="23"><span>// 使用示例
+</span></span><span class="line" line="24"><span>SimpleSpinLock spinLock = new SimpleSpinLock();
+</span></span><span class="line" line="25"><span>spinLock.Enter();
+</span></span><span class="line" line="26"><span>try
+</span></span><span class="line" line="27"><span>{
+</span></span><span class="line" line="28"><span>    // 临界区代码（必须极短）
+</span></span><span class="line" line="29"><span>    counter++;
+</span></span><span class="line" line="30"><span>}
+</span></span><span class="line" line="31"><span>finally
+</span></span><span class="line" line="32"><span>{
+</span></span><span class="line" line="33"><span>    spinLock.Exit();
+</span></span><span class="line" line="34"><span>}
+</span></span></code><!--]--></pre></div><p><!--[-->我们知道C#提供了移交叫做Interlocked的类，他可以帮助我们实现cpu的原子操作。<!--]--></p><blockquote><!--[--><p><!--[--><span>!tip</span> 💡 <strong><!--[-->对比<!--]--></strong>：<code><!--[-->Interlocked.Increment<!--]--></code> 使用的 <code><!--[-->lock<!--]--></code> 前缀指令<strong><!--[-->完全在用户态执行<!--]--></strong>，不涉及模式切换，所以只需要 <strong><!--[-->几个纳秒<!--]--></strong> 到几十个纳秒——比上下文切换快 1~2 个数量级。<!--]--></p><!--]--></blockquote><p><!--[-->这个比使用lock和上锁的用户态自旋的方式来说快了好几倍。顺便提一嘴，自旋指的是单核CPU上持有锁的线程被抢占，<strong><!--[-->自旋的线程永远等不到锁，只会浪费整个时间片<!--]--></strong>。或者是多核 CPU 上，自旋的线程可以在<strong><!--[-->另一个核心<!--]--></strong>上运行，等待持有锁的核心释放锁。<!--]--></p><p><!--[-->C#中有个叫做Paraller的类，<code><!--[-->Parallel.For<!--]--></code> 的作用是<strong><!--[-->并行执行循环迭代<!--]--></strong>，将函数分配到多个线程上同时执行。<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>// 串行版本：顺序执行，总耗时 = 20 × 100ms = 2000ms
+</span></span><span class="line" line="2"><span>for(int i = 0; i &lt; input.Length; i++)
+</span></span><span class="line" line="3"><span>{
+</span></span><span class="line" line="4"><span>    output[i] = HeavyJob(input[i]);  // 每次等待100ms
+</span></span><span class="line" line="5"><span>}
+</span></span><span class="line" line="6"><span emptylineplaceholder="true">
+</span></span><span class="line" line="7"><span>// 并行版本：20个任务同时执行，总耗时 ≈ 100ms（取决于CPU核心数）
+</span></span><span class="line" line="8"><span>Parallel.For(0, input.Length, i =&gt; output[i] = HeavyJob(input[i]));
+</span></span></code><!--]--></pre></div><p><!--[-->下面是Parallel.For的工作原理：<!--]--></p><div class="mermaid" style=""></div><p><!--[-->// Parallel.For 使用 .NET 线程池，不会每次都创建新线程
+// 线程池会根据 CPU 核心数和任务负载动态调整线程数<!--]--></p><p><!--[-->另一种方式是使用PLINQ，PLINQ 是 LINQ 的并行版本，通过 <code><!--[-->.AsParallel()<!--]--></code> 将查询转换为<strong><!--[-->并行执行<!--]--></strong>，自动将数据分区到多个线程上处理，通过 <code><!--[-->.AsParallel()<!--]--></code> 将查询转换为<strong><!--[-->并行执行<!--]--></strong>，自动将数据分区到多个线程上处理。<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>var input = Enumerable.Range(1, 20).ToArray();
+</span></span><span class="line" line="2"><span>var sw = Stopwatch.StartNew();
+</span></span><span class="line" line="3"><span emptylineplaceholder="true">
+</span></span><span class="line" line="4"><span>// PLINQ 版本
+</span></span><span class="line" line="5"><span>var output = input
+</span></span><span class="line" line="6"><span>    .AsParallel()                    // 启用并行
+</span></span><span class="line" line="7"><span>    .Select(i =&gt; HeavyJob(i))        // 并行执行 HeavyJob
+</span></span><span class="line" line="8"><span>    .ToArray();                      // 收集结果
+</span></span><span class="line" line="9"><span emptylineplaceholder="true">
+</span></span><span class="line" line="10"><span>Console.WriteLine(sw.ElapsedMilliseconds);
+</span></span><span class="line" line="11"><span>PrintArray(output);
+</span></span><span class="line" line="12"><span emptylineplaceholder="true">
+</span></span><span class="line" line="13"><span>int HeavyJob(int input)
+</span></span><span class="line" line="14"><span>{
+</span></span><span class="line" line="15"><span>    Thread.Sleep(100);
+</span></span><span class="line" line="16"><span>    return input * input;
+</span></span><span class="line" line="17"><span>}
+</span></span></code><!--]--></pre></div><h3 id="线程启动"><a href="#线程启动"><!--[-->线程启动<!--]--></a></h3><p><!--[-->当我们使用Thread的时候，需要使用Thread.Start方法来启动线程。<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>using System;
+</span></span><span class="line" line="2"><span>using System.Threading;
+</span></span><span class="line" line="3"><span>public class C{
+</span></span><span class="line" line="4"><span>    public void M(){
+</span></span><span class="line" line="5"><span>        var th1 = new Thread(ThreadMethod1);
+</span></span><span class="line" line="6"><span>        var th2 = new Thread(ThreadMethod2);
+</span></span><span class="line" line="7"><span>        th1.Start();
+</span></span><span class="line" line="8"><span>        th2.Start();
+</span></span><span class="line" line="9"><span>            
+</span></span><span class="line" line="10"><span>    }
+</span></span><span class="line" line="11"><span>    void ThreadMethod1(){}
+</span></span><span class="line" line="12"><span>    void ThreadMethod2(object? obj){}
+</span></span><span class="line" line="13"><span>}
+</span></span></code><!--]--></pre></div><p><!--[-->这段代码会被编译器表示为IL代码：<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>using System.Diagnostics;
+</span></span><span class="line" line="2"><span>using System.Reflection;
+</span></span><span class="line" line="3"><span>using System.Runtime.CompilerServices;
+</span></span><span class="line" line="4"><span>using System.Security;
+</span></span><span class="line" line="5"><span>using System.Security.Permissions;
+</span></span><span class="line" line="6"><span>using System.Threading;
+</span></span><span class="line" line="7"><span emptylineplaceholder="true">
+</span></span><span class="line" line="8"><span>[assembly: CompilationRelaxations(8)]
+</span></span><span class="line" line="9"><span>[assembly: RuntimeCompatibility(WrapNonExceptionThrows = true)]
+</span></span><span class="line" line="10"><span>[assembly: Debuggable(DebuggableAttribute.DebuggingModes.Default | DebuggableAttribute.DebuggingModes.IgnoreSymbolStoreSequencePoints | DebuggableAttribute.DebuggingModes.EnableEditAndContinue | DebuggableAttribute.DebuggingModes.DisableOptimizations)]
+</span></span><span class="line" line="11"><span>[assembly: SecurityPermission(SecurityAction.RequestMinimum, SkipVerification = true)]
+</span></span><span class="line" line="12"><span>[assembly: AssemblyVersion(&quot;0.0.0.0&quot;)]
+</span></span><span class="line" line="13"><span>[module: UnverifiableCode]
+</span></span><span class="line" line="14"><span>[module: RefSafetyRules(11)]
+</span></span><span class="line" line="15"><span emptylineplaceholder="true">
+</span></span><span class="line" line="16"><span>public class C
+</span></span><span class="line" line="17"><span>{
+</span></span><span class="line" line="18"><span>    public void M()
+</span></span><span class="line" line="19"><span>    {
+</span></span><span class="line" line="20"><span>        Thread thread = new Thread(new ThreadStart(ThreadMethod1));
+</span></span><span class="line" line="21"><span>        Thread thread2 = new Thread(new ParameterizedThreadStart(ThreadMethod2));
+</span></span><span class="line" line="22"><span>        thread.Start();
+</span></span><span class="line" line="23"><span>        thread2.Start();
+</span></span><span class="line" line="24"><span>    }
+</span></span><span class="line" line="25"><span emptylineplaceholder="true">
+</span></span><span class="line" line="26"><span>    private void ThreadMethod1()
+</span></span><span class="line" line="27"><span>    {
+</span></span><span class="line" line="28"><span>    }
+</span></span><span class="line" line="29"><span emptylineplaceholder="true">
+</span></span><span class="line" line="30"><span>    [NullableContext(2)]
+</span></span><span class="line" line="31"><span>    private void ThreadMethod2(object obj)
+</span></span><span class="line" line="32"><span>    {
+</span></span><span class="line" line="33"><span>    }
+</span></span><span class="line" line="34"><span>}
+</span></span></code><!--]--></pre></div><p><!--[-->其中，我们的thread 内部使用了ThreadStart(ThreadMethod1)，这是一个无参委托。而我们的thread2使用了ParameterizedThreadStart，这就是ThreadStart的含参形式，可以传递参数。<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>// 定义
+</span></span><span class="line" line="2"><span>public delegate void ThreadStart();
+</span></span><span class="line" line="3"><span emptylineplaceholder="true">
+</span></span><span class="line" line="4"><span>// 使用
+</span></span><span class="line" line="5"><span>Thread thread = new Thread(new ThreadStart(ThreadMethod1));
+</span></span><span class="line" line="6"><span>thread.Start();
+</span></span><span class="line" line="7"><span emptylineplaceholder="true">
+</span></span><span class="line" line="8"><span>// 或简写
+</span></span><span class="line" line="9"><span>Thread thread = new Thread(ThreadMethod1);  // 编译器自动转换
+</span></span><span class="line" line="10"><span>thread.Start();
+</span></span><span class="line" line="11"><span emptylineplaceholder="true">
+</span></span><span class="line" line="12"><span>// 定义
+</span></span><span class="line" line="13"><span>public delegate void ParameterizedThreadStart(object obj);
+</span></span><span class="line" line="14"><span>// 使用
+</span></span><span class="line" line="15"><span>Thread thread = new Thread(new ParameterizedThreadStart(ThreadMethod2));
+</span></span><span class="line" line="16"><span>thread.Start(&quot;hello&quot;);  // 传递参数
+</span></span><span class="line" line="17"><span>// 或简写
+</span></span><span class="line" line="18"><span>Thread thread = new Thread(ThreadMethod2);
+</span></span><span class="line" line="19"><span>thread.Start(42);
+</span></span><span class="line" line="20"><span>// 方法内部需要转换类型
+</span></span><span class="line" line="21"><span>private void ThreadMethod2(object obj)
+</span></span><span class="line" line="22"><span>{
+</span></span><span class="line" line="23"><span>    int value = (int)obj;  // 需要强制转换
+</span></span><span class="line" line="24"><span>    Console.WriteLine(value);
+</span></span><span class="line" line="25"><span>}
+</span></span></code><!--]--></pre></div><p><!--[-->Thread对象有一个叫做IsBackground的属性，我们可以用于设置线程是否为<strong><!--[-->后台线程<!--]--></strong>。<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>Thread thread = new Thread(ThreadMethod);
+</span></span><span class="line" line="2"><span>thread.IsBackground = true;  // 设为后台线程
+</span></span><span class="line" line="3"><span>thread.Start();
+</span></span><span class="line" line="4"><span>或者是 new Thread(){IsBackground = true, Priority = ThreadPriority.Highest} 
+</span></span><span class="line" line="5"><span>// 设置优先级
+</span></span></code><!--]--></pre></div><h3 id="waithandle"><a href="#waithandle"><!--[-->WaitHandle<!--]--></a></h3><p><!--[--><code><!--[-->WaitHandle<!--]--></code> 是 .NET 中<strong><!--[-->所有等待机制的抽象基类<!--]--></strong>，封装了操作系统级别的<strong><!--[-->同步对象<!--]--></strong>，用于<strong><!--[-->线程间的信号通知和等待<!--]--></strong>。<!--]--></p><p><!--[-->包含了ManualResetEvent和AutoResetEvent，与信号量Semaphore相关。前者表示手动重置事件，后者表示自动重置事件。 Semaphore是用来控制同时访问资源的线程数量的，可以跨进程使用。<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>public class ManualResetEventExample
+</span></span><span class="line" line="2"><span>{
+</span></span><span class="line" line="3"><span>    private static ManualResetEvent _event = new ManualResetEvent(false);  // 初始非信号状态
+</span></span><span class="line" line="4"><span>    
+</span></span><span class="line" line="5"><span>    public static void Main()
+</span></span><span class="line" line="6"><span>    {
+</span></span><span class="line" line="7"><span>        // 启动多个工作线程
+</span></span><span class="line" line="8"><span>        for (int i = 1; i &lt;= 5; i++)
+</span></span><span class="line" line="9"><span>        {
+</span></span><span class="line" line="10"><span>            int id = i;
+</span></span><span class="line" line="11"><span>            Thread worker = new Thread(() =&gt; Worker(id));
+</span></span><span class="line" line="12"><span>            worker.Start();
+</span></span><span class="line" line="13"><span>        }
+</span></span><span class="line" line="14"><span>        
+</span></span><span class="line" line="15"><span>        Thread.Sleep(2000);
+</span></span><span class="line" line="16"><span>        Console.WriteLine(&quot;按下任意键开始所有工作线程...&quot;);
+</span></span><span class="line" line="17"><span>        Console.ReadKey();
+</span></span><span class="line" line="18"><span>        
+</span></span><span class="line" line="19"><span>        // 一次性唤醒所有等待的线程
+</span></span><span class="line" line="20"><span>        _event.Set();  // 设置为 signaled，唤醒所有等待线程
+</span></span><span class="line" line="21"><span>        
+</span></span><span class="line" line="22"><span>        Thread.Sleep(2000);
+</span></span><span class="line" line="23"><span>        Console.WriteLine(&quot;重置事件，线程将再次等待&quot;);
+</span></span><span class="line" line="24"><span>        _event.Reset();  // 重置为非信号状态
+</span></span><span class="line" line="25"><span>    }
+</span></span><span class="line" line="26"><span>    
+</span></span><span class="line" line="27"><span>    static void Worker(int id)
+</span></span><span class="line" line="28"><span>    {
+</span></span><span class="line" line="29"><span>        Console.WriteLine($&quot;线程 {id} 等待信号...&quot;);
+</span></span><span class="line" line="30"><span>        _event.WaitOne();  // 阻塞直到收到信号
+</span></span><span class="line" line="31"><span>        Console.WriteLine($&quot;线程 {id} 开始工作&quot;);
+</span></span><span class="line" line="32"><span>    }
+</span></span><span class="line" line="33"><span>}
+</span></span><span class="line" line="34"><span emptylineplaceholder="true">
+</span></span><span class="line" line="35"><span>// 输出：
+</span></span><span class="line" line="36"><span>// 线程 1 等待信号...
+</span></span><span class="line" line="37"><span>// 线程 2 等待信号...
+</span></span><span class="line" line="38"><span>// ...
+</span></span><span class="line" line="39"><span>// 按下任意键开始所有工作线程...
+</span></span><span class="line" line="40"><span>// 线程 1 开始工作
+</span></span><span class="line" line="41"><span>// 线程 2 开始工作
+</span></span><span class="line" line="42"><span>// ... (所有线程同时被唤醒)
+</span></span><span class="line" line="43"><span emptylineplaceholder="true">
+</span></span><span class="line" line="44"><span emptylineplaceholder="true">
+</span></span><span class="line" line="45"><span emptylineplaceholder="true">
+</span></span><span class="line" line="46"><span>public class AutoResetEventExample
+</span></span><span class="line" line="47"><span>{
+</span></span><span class="line" line="48"><span>    private static AutoResetEvent _event = new AutoResetEvent(false);  // 初始非信号状态
+</span></span><span class="line" line="49"><span>    private static int _data = 0;
+</span></span><span class="line" line="50"><span>    
+</span></span><span class="line" line="51"><span>    public static void Main()
+</span></span><span class="line" line="52"><span>    {
+</span></span><span class="line" line="53"><span>        Thread producer = new Thread(Producer);
+</span></span><span class="line" line="54"><span>        Thread consumer = new Thread(Consumer);
+</span></span><span class="line" line="55"><span>        
+</span></span><span class="line" line="56"><span>        producer.Start();
+</span></span><span class="line" line="57"><span>        consumer.Start();
+</span></span><span class="line" line="58"><span>        
+</span></span><span class="line" line="59"><span>        producer.Join();
+</span></span><span class="line" line="60"><span>        consumer.Join();
+</span></span><span class="line" line="61"><span>    }
+</span></span><span class="line" line="62"><span>    
+</span></span><span class="line" line="63"><span>    static void Producer()
+</span></span><span class="line" line="64"><span>    {
+</span></span><span class="line" line="65"><span>        for (int i = 1; i &lt;= 5; i++)
+</span></span><span class="line" line="66"><span>        {
+</span></span><span class="line" line="67"><span>            _data = i;
+</span></span><span class="line" line="68"><span>            Console.WriteLine($&quot;生产数据: {i}&quot;);
+</span></span><span class="line" line="69"><span>            
+</span></span><span class="line" line="70"><span>            // 通知消费者数据已就绪
+</span></span><span class="line" line="71"><span>            _event.Set();  // 设置为 signaled，唤醒一个等待线程
+</span></span><span class="line" line="72"><span>            
+</span></span><span class="line" line="73"><span>            Thread.Sleep(1000);
+</span></span><span class="line" line="74"><span>        }
+</span></span><span class="line" line="75"><span>    }
+</span></span><span class="line" line="76"><span>    
+</span></span><span class="line" line="77"><span>    static void Consumer()
+</span></span><span class="line" line="78"><span>    {
+</span></span><span class="line" line="79"><span>        for (int i = 1; i &lt;= 5; i++)
+</span></span><span class="line" line="80"><span>        {
+</span></span><span class="line" line="81"><span>            // 等待数据
+</span></span><span class="line" line="82"><span>            _event.WaitOne();  // 阻塞直到收到信号
+</span></span><span class="line" line="83"><span>            Console.WriteLine($&quot;消费数据: {_data}&quot;);
+</span></span><span class="line" line="84"><span>        }
+</span></span><span class="line" line="85"><span>    }
+</span></span><span class="line" line="86"><span>}
+</span></span><span class="line" line="87"><span emptylineplaceholder="true">
+</span></span><span class="line" line="88"><span>// 输出：
+</span></span><span class="line" line="89"><span>// 生产数据: 1
+</span></span><span class="line" line="90"><span>// 消费数据: 1
+</span></span><span class="line" line="91"><span>// 生产数据: 2
+</span></span><span class="line" line="92"><span>// 消费数据: 2
+</span></span><span class="line" line="93"><span>// ...
+</span></span><span class="line" line="94"><span emptylineplaceholder="true">
+</span></span><span class="line" line="95"><span emptylineplaceholder="true">
+</span></span><span class="line" line="96"><span>public class SemaphoreExample
+</span></span><span class="line" line="97"><span>{
+</span></span><span class="line" line="98"><span>    // 最多允许 3 个线程同时访问
+</span></span><span class="line" line="99"><span>    private static Semaphore _semaphore = new Semaphore(3, 3);
+</span></span><span class="line" line="100"><span>    private static int _resourceCount = 0;
+</span></span><span class="line" line="101"><span>    
+</span></span><span class="line" line="102"><span>    public static void Main()
+</span></span><span class="line" line="103"><span>    {
+</span></span><span class="line" line="104"><span>        // 启动 10 个线程
+</span></span><span class="line" line="105"><span>        for (int i = 1; i &lt;= 10; i++)
+</span></span><span class="line" line="106"><span>        {
+</span></span><span class="line" line="107"><span>            int id = i;
+</span></span><span class="line" line="108"><span>            Thread t = new Thread(() =&gt; Worker(id));
+</span></span><span class="line" line="109"><span>            t.Start();
+</span></span><span class="line" line="110"><span>        }
+</span></span><span class="line" line="111"><span>        
+</span></span><span class="line" line="112"><span>        Thread.Sleep(15000);
+</span></span><span class="line" line="113"><span>    }
+</span></span><span class="line" line="114"><span>    
+</span></span><span class="line" line="115"><span>    static void Worker(int id)
+</span></span><span class="line" line="116"><span>    {
+</span></span><span class="line" line="117"><span>        Console.WriteLine($&quot;线程 {id} 等待进入...&quot;);
+</span></span><span class="line" line="118"><span>        _semaphore.WaitOne();  // 请求资源
+</span></span><span class="line" line="119"><span>        
+</span></span><span class="line" line="120"><span>        // 进入临界区
+</span></span><span class="line" line="121"><span>        Interlocked.Increment(ref _resourceCount);
+</span></span><span class="line" line="122"><span>        Console.WriteLine($&quot;线程 {id} 进入，当前活动线程: {_resourceCount}&quot;);
+</span></span><span class="line" line="123"><span>        
+</span></span><span class="line" line="124"><span>        Thread.Sleep(2000);  // 模拟工作
+</span></span><span class="line" line="125"><span>        
+</span></span><span class="line" line="126"><span>        // 离开临界区
+</span></span><span class="line" line="127"><span>        Interlocked.Decrement(ref _resourceCount);
+</span></span><span class="line" line="128"><span>        Console.WriteLine($&quot;线程 {id} 离开，当前活动线程: {_resourceCount}&quot;);
+</span></span><span class="line" line="129"><span>        
+</span></span><span class="line" line="130"><span>        _semaphore.Release();  // 释放资源
+</span></span><span class="line" line="131"><span>    }
+</span></span><span class="line" line="132"><span>}
+</span></span><span class="line" line="133"><span emptylineplaceholder="true">
+</span></span><span class="line" line="134"><span>// 输出：
+</span></span><span class="line" line="135"><span>// 线程 1 等待进入...
+</span></span><span class="line" line="136"><span>// 线程 1 进入，当前活动线程: 1
+</span></span><span class="line" line="137"><span>// 线程 2 等待进入...
+</span></span><span class="line" line="138"><span>// 线程 2 进入，当前活动线程: 2
+</span></span><span class="line" line="139"><span>// 线程 3 等待进入...
+</span></span><span class="line" line="140"><span>// 线程 3 进入，当前活动线程: 3
+</span></span><span class="line" line="141"><span>// 线程 4 等待进入...  (被阻塞，因为已有 3 个线程)
+</span></span><span class="line" line="142"><span>// 线程 5 等待进入...  (被阻塞)
+</span></span><span class="line" line="143"><span>// ...
+</span></span><span class="line" line="144"><span>// (2 秒后，线程 1 离开，线程 4 进入)
+</span></span></code><!--]--></pre></div><h3 id="task"><a href="#task"><!--[-->Task<!--]--></a></h3><p><!--[-->先不说Task的功能有什么，先说没有Task就会出现什么问题，首先是无法进行await，因此就无法进行等待，并且也无法进行异常聚合，虽然async 也是状态机，但是缺少记录状态的Task对象，你也无法通过.result去获取结果。<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>public async Task TaskWithException()
+</span></span><span class="line" line="2"><span>{
+</span></span><span class="line" line="3"><span>    await Task.Delay(100);
+</span></span><span class="line" line="4"><span>    throw new InvalidOperationException(&quot;Task 异常&quot;);
+</span></span><span class="line" line="5"><span>}
+</span></span><span class="line" line="6"><span emptylineplaceholder="true">
+</span></span><span class="line" line="7"><span>public async Task AnotherTaskWithException()
+</span></span><span class="line" line="8"><span>{
+</span></span><span class="line" line="9"><span>    await Task.Delay(200);
+</span></span><span class="line" line="10"><span>    throw new ArgumentException(&quot;另一个 Task 异常&quot;);
+</span></span><span class="line" line="11"><span>}
+</span></span><span class="line" line="12"><span emptylineplaceholder="true">
+</span></span><span class="line" line="13"><span>public async Task DemonstrateAggregation()
+</span></span><span class="line" line="14"><span>{
+</span></span><span class="line" line="15"><span>    var task1 = TaskWithException();
+</span></span><span class="line" line="16"><span>    var task2 = AnotherTaskWithException();
+</span></span><span class="line" line="17"><span>    
+</span></span><span class="line" line="18"><span>    try
+</span></span><span class="line" line="19"><span>    {
+</span></span><span class="line" line="20"><span>        // ✅ 所有异常被聚合到一个 AggregateException 中
+</span></span><span class="line" line="21"><span>        await Task.WhenAll(task1, task2);
+</span></span><span class="line" line="22"><span>    }
+</span></span><span class="line" line="23"><span>    catch (AggregateException ex)  // 注意：这里捕获的是 AggregateException
+</span></span><span class="line" line="24"><span>    {
+</span></span><span class="line" line="25"><span>        Console.WriteLine($&quot;聚合异常数量: {ex.InnerExceptions.Count}&quot;);
+</span></span><span class="line" line="26"><span>        foreach (var inner in ex.InnerExceptions)
+</span></span><span class="line" line="27"><span>        {
+</span></span><span class="line" line="28"><span>            Console.WriteLine($&quot;- {inner.GetType().Name}: {inner.Message}&quot;);
+</span></span><span class="line" line="29"><span>        }
+</span></span><span class="line" line="30"><span>    }
+</span></span><span class="line" line="31"><span>    catch (Exception ex)  // 实际 WhenAll 会抛出第一个异常，但其他异常被包装
+</span></span><span class="line" line="32"><span>    {
+</span></span><span class="line" line="33"><span>        // 注意：await Task.WhenAll 会抛出第一个异常
+</span></span><span class="line" line="34"><span>        // 但其他异常可以通过 task.Exception 访问
+</span></span><span class="line" line="35"><span>        Console.WriteLine($&quot;捕获第一个异常: {ex.Message}&quot;);
+</span></span><span class="line" line="36"><span>        
+</span></span><span class="line" line="37"><span>        // 检查所有任务的异常
+</span></span><span class="line" line="38"><span>        if (task1.IsFaulted)
+</span></span><span class="line" line="39"><span>            Console.WriteLine($&quot;Task1 异常: {task1.Exception?.InnerException?.Message}&quot;);
+</span></span><span class="line" line="40"><span>        if (task2.IsFaulted)
+</span></span><span class="line" line="41"><span>            Console.WriteLine($&quot;Task2 异常: {task2.Exception?.InnerException?.Message}&quot;);
+</span></span><span class="line" line="42"><span>    }
+</span></span><span class="line" line="43"><span>}
+</span></span><span class="line" line="44"><span emptylineplaceholder="true">
+</span></span><span class="line" line="45"><span>// 输出示例（取决于哪个先完成）：
+</span></span><span class="line" line="46"><span>// 捕获第一个异常: Task 异常
+</span></span><span class="line" line="47"><span>// Task1 异常: Task 异常
+</span></span><span class="line" line="48"><span>// Task2 异常: 另一个 Task 异常
+</span></span></code><!--]--></pre></div><p><!--[-->await是一种语法糖，他可以实现自动解包装，而不需要你手动编写GetAwater().Result();，后者没有前者方便，并且有一定问题。async方法默认是在调用线程上面开始执行的，但是遇到了awit的时候会发生切换线程的事件：<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>public async Task MyMethodAsync()
+</span></span><span class="line" line="2"><span>{
+</span></span><span class="line" line="3"><span>    Console.WriteLine($&quot;1. 开始执行，线程: {Thread.CurrentThread.ManagedThreadId}&quot;);
+</span></span><span class="line" line="4"><span>    
+</span></span><span class="line" line="5"><span>    await Task.Delay(1000);  // 这里可能切换线程
+</span></span><span class="line" line="6"><span>    
+</span></span><span class="line" line="7"><span>    Console.WriteLine($&quot;2. 恢复执行，线程: {Thread.CurrentThread.ManagedThreadId}&quot;);
+</span></span><span class="line" line="8"><span>}
+</span></span><span class="line" line="9"><span emptylineplaceholder="true">
+</span></span><span class="line" line="10"><span>// 调用
+</span></span><span class="line" line="11"><span>Console.WriteLine($&quot;主线程: {Thread.CurrentThread.ManagedThreadId}&quot;);
+</span></span><span class="line" line="12"><span>await MyMethodAsync();
+</span></span><span class="line" line="13"><span>Console.WriteLine($&quot;完成后主线程: {Thread.CurrentThread.ManagedThreadId}&quot;);
+</span></span></code><!--]--></pre></div><p><!--[-->主线程: 1<!--]--></p><ol><!--[--><li><!--[-->开始执行，线程: 1<!--]--></li><li><!--[-->恢复执行，线程: 1
+完成后主线程: 1<!--]--></li><!--]--></ol><p><!--[-->恢复时可能在不同线程，具体可以用下面的图来讲解：<!--]--></p><div class="mermaid" style=""></div><h3 id="同步上下文"><a href="#同步上下文"><!--[-->同步上下文<!--]--></a></h3><p><!--[-->这是一种管理和协调线程的机制，允许开发者将代码的执行切换到特定的线程，UI框架比如WPF、Winform都是含有这个的，但是控制台程序没有。<!--]--></p><p><!--[-->我们也可以在Task上面调用ConfigureAwait(true/false)，配置为true的时候，任务通过awit方法结束后会回到原来的线程，如果是false，则不回来。<!--]--></p><h3 id="取消令牌"><a href="#取消令牌"><!--[-->取消令牌<!--]--></a></h3><p><!--[-->取消令牌涉及了两个很重要的变量，一个叫做CancellationToken，一个叫做 CancellationTokenSource，这些是实现协作式取消的核心机制。<!--]--></p><p><!--[-->![[Pasted image 20260327223029.png]]<!--]--></p><p><!--[-->CancellationToken是通过CancellationTokenSource生成的，因此我们需要先获取令牌之后，再传递给异步操作。<!--]--></p><p><!--[-->await DoWorkAsync(token);
+await AnotherTaskAsync(token);<!--]--></p><p><!--[-->本质上是可以把CancellationTokenSource看做是一个生产者端，可以把CancellationToken看作是消费端，Srouce可以通过Cancel()来触发和发出取消信号，来通知所有接收到了Token的任务（消费者）。<!--]--></p><h4 id="ctscancel和tokeniscancellationrequested"><a href="#ctscancel和tokeniscancellationrequested"><!--[-->cts.Cancel和Token.IsCancellationRequested<!--]--></a></h4><p><!--[-->当我们使用cts.Cancel()的时候会向传递了Token的任务发送取消的通知，那么取消的时候接下来我们该如何处理，一般情况下，异步任务就会去判断是否被取消了，如果被取消了那么就不用做接下来的工作了，可以用ThrowIfCancellationRequested();方法去正常抛出异常。<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>Task FooAsync3(CancellationToken cancellationToken)
+</span></span><span class="line" line="2"><span>{
+</span></span><span class="line" line="3"><span>    return Task.Run(() =&gt;
+</span></span><span class="line" line="4"><span>    {
+</span></span><span class="line" line="5"><span>        if (cancellationToken.IsCancellationRequested) {
+</span></span><span class="line" line="6"><span>            cancellationToken.ThrowIfCancellationRequested();
+</span></span><span class="line" line="7"><span>        }
+</span></span><span class="line" line="8"><span>        while (true)
+</span></span><span class="line" line="9"><span>        {
+</span></span><span class="line" line="10"><span>            Thread.Sleep(1000);
+</span></span><span class="line" line="11"><span>            Console.WriteLine(&quot;finished&quot;);
+</span></span><span class="line" line="12"><span>        }
+</span></span><span class="line" line="13"><span>    });
+</span></span><span class="line" line="14"><span>}
+</span></span></code><!--]--></pre></div><h4 id="任务取消时候的对策"><a href="#任务取消时候的对策"><!--[-->任务取消时候的对策<!--]--></a></h4><p><!--[-->![[Pasted image 20260329125646.png]]<!--]--></p><p><!--[-->任务被取消的时候有一些善后工作，比如说释放资源啊，或者等一系列的操作，我们可以在CancellationToken.Register()中注册一个委托来实现。<!--]--></p><p><!--[-->任务取消我们可以实现提前返回，可以使用Task.FromCanceled()，这个是C#中用于创阿金已取消任务的静态方法。<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>// 基本用法
+</span></span><span class="line" line="2"><span>CancellationTokenSource cts = new CancellationTokenSource();
+</span></span><span class="line" line="3"><span>cts.Cancel();
+</span></span><span class="line" line="4"><span emptylineplaceholder="true">
+</span></span><span class="line" line="5"><span>// 创建已取消的 Task
+</span></span><span class="line" line="6"><span>Task cancelledTask = Task.FromCanceled(cts.Token);
+</span></span><span class="line" line="7"><span emptylineplaceholder="true">
+</span></span><span class="line" line="8"><span>// 或创建已取消的 Task&lt;TResult&gt;
+</span></span><span class="line" line="9"><span>Task&lt;string&gt; cancelledTaskWithResult = Task.FromCanceled&lt;string&gt;(cts.Token);
+</span></span></code><!--]--></pre></div><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>public async Task&lt;string&gt; GetDataAsync(CancellationToken cancellationToken)
+</span></span><span class="line" line="2"><span>{
+</span></span><span class="line" line="3"><span>    if (cancellationToken.IsCancellationRequested)
+</span></span><span class="line" line="4"><span>    {
+</span></span><span class="line" line="5"><span>        // 如果已经取消，直接返回已取消的任务
+</span></span><span class="line" line="6"><span>        return await Task.FromCanceled&lt;string&gt;(cancellationToken);
+</span></span><span class="line" line="7"><span>    }
+</span></span><span class="line" line="8"><span>    
+</span></span><span class="line" line="9"><span>    // 实际执行异步操作
+</span></span><span class="line" line="10"><span>    return await FetchDataAsync(cancellationToken);
+</span></span><span class="line" line="11"><span>}
+</span></span></code><!--]--></pre></div><p><!--[-->与它相对的是Task.FromResult()；用于创建已经完成的任务。<!--]--></p><p><!--[-->当操作取消的时候，我们也可以在try-catch里面捕获到，可以用OperationCanceledException。除此以外，我们可以在Task.Run()中也传入Token，这样可以实现预先检查的目的，也就是如果token已经被取消过了，那么任务也就不会进行了。<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>try
+</span></span><span class="line" line="2"><span>{
+</span></span><span class="line" line="3"><span>    await Task.Run(() =&gt; {
+</span></span><span class="line" line="4"><span>    for(int i =0; i&lt;1000;i++){
+</span></span><span class="line" line="5"><span>    if(token.IsCancellationRequested)token.ThrowIfCancellationRequested();
+</span></span><span class="line" line="6"><span>        Thread.Sleep(1000);
+</span></span><span class="line" line="7"><span>        Console.WriteLine(&quot;pooling..&quot;);
+</span></span><span class="line" line="8"><span>    }
+</span></span><span class="line" line="9"><span>    },token);
+</span></span><span class="line" line="10"><span>}catch(OperationCanceledException e){
+</span></span><span class="line" line="11"><span>    Console.WriteLine(e);
+</span></span><span class="line" line="12"><span>}finally{
+</span></span><span class="line" line="13"><span>    _cts.Dispose();
+</span></span><span class="line" line="14"><span>}try
+</span></span><span class="line" line="15"><span>{
+</span></span><span class="line" line="16"><span>    await Task.Run(() =&gt; {
+</span></span><span class="line" line="17"><span>    for(int i =0; i&lt;1000;i++){
+</span></span><span class="line" line="18"><span>    if(token.IsCancellationRequested)token.ThrowIfCancellationRequested();
+</span></span><span class="line" line="19"><span>        Thread.Sleep(1000);
+</span></span><span class="line" line="20"><span>        Console.WriteLine(&quot;pooling..&quot;);
+</span></span><span class="line" line="21"><span>    }
+</span></span><span class="line" line="22"><span>    },token);
+</span></span><span class="line" line="23"><span>}catch(OperationCanceledException e){
+</span></span><span class="line" line="24"><span>    Console.WriteLine(e);
+</span></span><span class="line" line="25"><span>}finally{
+</span></span><span class="line" line="26"><span>    _cts.Dispose();
+</span></span><span class="line" line="27"><span>}
+</span></span></code><!--]--></pre></div><h4 id="超时机制"><a href="#超时机制"><!--[-->超时机制<!--]--></a></h4><p><!--[-->对于我们之前提到的Thread，他有Join方法的重载，这个重载可以传入时间参数，你可以通过判断!thread.Join(TimeSpan....)的方式来使用线程的打断。<!--]--></p><pre class="language-text"><!--[--><code>//var thread = new Thread();
+//thread.Start();
+//if (!thread.Join(TimeSpan.FromMilliseconds(2000))){
+//  thread.Interrupt();
+//}
+//Console.WriteLine(&quot;done&quot;);
+</code><!--]--></pre><p><!--[-->或者是使用Task来进行打断，Task有叫做WhenAny的方法，我们可以传入多个task方法进去，一个是我们的任务，一个是Task.Delay方法，这样只要超时了之后就会返回，我们就可以实现。<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>var cts = new CancellationTokenSource();
+</span></span><span class="line" line="2"><span>var task = FooAsync(cts.Token);
+</span></span><span class="line" line="3"><span>var completedTask = await Task.WhenAny(task, Task.Delay(2000));
+</span></span><span class="line" line="4"><span>if (completedTask != task) {
+</span></span><span class="line" line="5"><span>    //cts.Cancel();
+</span></span><span class="line" line="6"><span>    //await task;
+</span></span><span class="line" line="7"><span>    Console.WriteLine(&quot;Timeout&quot;);
+</span></span><span class="line" line="8"><span>}
+</span></span><span class="line" line="9"><span>Console.WriteLine(&quot;Done&quot;);
+</span></span><span class="line" line="10"><span emptylineplaceholder="true">
+</span></span><span class="line" line="11"><span>async Task FooAsync(CancellationToken token){
+</span></span><span class="line" line="12"><span>    try{
+</span></span><span class="line" line="13"><span>        Console.WriteLine(&quot;foo start&quot;);
+</span></span><span class="line" line="14"><span>        await Task.Delay(5000, token);
+</span></span><span class="line" line="15"><span>        Console.WriteLine(&quot;end&quot;);
+</span></span><span class="line" line="16"><span>    }catch(OperationCanceledException){
+</span></span><span class="line" line="17"><span>        Console.WriteLine(&quot;interrupted..&quot;);
+</span></span><span class="line" line="18"><span>    }
+</span></span><span class="line" line="19"><span>}
+</span></span></code><!--]--></pre></div><p><!--[-->这个是老的方法，除此以外有一个扩展方法:<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>static class AsyncExtensions{
+</span></span><span class="line" line="2"><span>    public static async Task TimeoutAfter(this Task task, TimeSpan timeout){
+</span></span><span class="line" line="3"><span>        using var cts = new CancellationTokenSource();
+</span></span><span class="line" line="4"><span>        var completedTask = await Task.WhenAny(task, Task.Delay(timeout, cts.Token));
+</span></span><span class="line" line="5"><span>        if (completedTask != task){
+</span></span><span class="line" line="6"><span>            cts.Cancel();
+</span></span><span class="line" line="7"><span>            throw new TimeoutException();
+</span></span><span class="line" line="8"><span>        }
+</span></span><span class="line" line="9"><span>        await task;
+</span></span><span class="line" line="10"><span>    }
+</span></span><span class="line" line="11"><span>}
+</span></span></code><!--]--></pre></div><p><!--[-->这样也可以实现，只要返回的不是task，那么就会抛出超时异常。<!--]--></p><h3 id="同步机制中的并发集合"><a href="#同步机制中的并发集合"><!--[-->同步机制中的并发集合<!--]--></a></h3><p><!--[-->这里面主要有ConcurrentBag、Stack、Queue以及BlockingCollection，主要是处理多线程中的通讯工作的。 从名字也可以看出来，BlockingCollection有阻塞，这个在异步是不能使用的。<!--]--></p><p><!--[-->但是C#给我提供了一种原生的集合，叫做Channel，可以帮助我们实现异步的通信。<!--]--></p><h4 id="blockingcollection"><a href="#blockingcollection"><!--[-->BlockingCollection<!--]--></a></h4><p><!--[-->ConcurrentQueue是一个队列，我们可以在里面通过生产者和消费者来实现多线程的通信，并且这个是线程安全的，我们不需要考虑细节。而BlockingCollection是一个.net的线程安全的阻塞合集，它提供了<strong><!--[-->阻塞和限界<!--]--></strong>功能，非常适合<strong><!--[-->生产者-消费者<!--]--></strong>模式：<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>using var queue = new BlockingCollection&lt;Message&gt;(new ConcurrentQueue&lt;Message&gt;());
+</span></span><span class="line" line="2"><span>var sender = new Thread(SendMessageThread);
+</span></span><span class="line" line="3"><span>var receiver = new Thread(ReceiveMessageThread);
+</span></span><span class="line" line="4"><span>sender.Start(1);
+</span></span><span class="line" line="5"><span>receiver.Start(2);
+</span></span><span class="line" line="6"><span>sender.Join();
+</span></span><span class="line" line="7"><span>Thread.Sleep(100);
+</span></span><span class="line" line="8"><span>receiver.Interrupt();
+</span></span><span class="line" line="9"><span>receiver.Join();
+</span></span><span class="line" line="10"><span>Console.WriteLine(&quot;exit..&quot;);
+</span></span><span class="line" line="11"><span>Console.ReadKey();
+</span></span><span class="line" line="12"><span>void SendMessageThread(object? arg){
+</span></span><span class="line" line="13"><span>    int id = (int)arg!;
+</span></span><span class="line" line="14"><span>    for(int i=1;i&lt;=20;i++){
+</span></span><span class="line" line="15"><span>        queue.Add(new Message(id, i.ToString()));
+</span></span><span class="line" line="16"><span>        Console.WriteLine($&quot;thread{id} sent {i}&quot;);
+</span></span><span class="line" line="17"><span>        Thread.Sleep(100);
+</span></span><span class="line" line="18"><span>    }
+</span></span><span class="line" line="19"><span>}
+</span></span><span class="line" line="20"><span emptylineplaceholder="true">
+</span></span><span class="line" line="21"><span>void ReceiveMessageThread(object? id){
+</span></span><span class="line" line="22"><span>    try{
+</span></span><span class="line" line="23"><span>        while (true)
+</span></span><span class="line" line="24"><span>        {
+</span></span><span class="line" line="25"><span>            var message = queue.Take();
+</span></span><span class="line" line="26"><span>            Console.WriteLine($&quot;thread {id} received {message.Content} from {message.FromId}&quot;);
+</span></span><span class="line" line="27"><span>        }
+</span></span><span class="line" line="28"><span>    }
+</span></span><span class="line" line="29"><span>    catch (ThreadInterruptedException)
+</span></span><span class="line" line="30"><span>    {
+</span></span><span class="line" line="31"><span>        Console.WriteLine($&quot;therad {id} interrupted&quot;);
+</span></span><span class="line" line="32"><span>    }
+</span></span><span class="line" line="33"><span>}
+</span></span><span class="line" line="34"><span emptylineplaceholder="true">
+</span></span><span class="line" line="35"><span>record Message(int FromId, string Content);
+</span></span></code><!--]--></pre></div><p><!--[-->这样的话，sender就可以发送消息，receiver就可以接受到消息，我们就完成了多线程的通信了。<!--]--></p><p><!--[-->限界：<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>// 容量为3的阻塞队列
+</span></span><span class="line" line="2"><span>using var bc = new BlockingCollection&lt;int&gt;(3);
+</span></span><span class="line" line="3"><span emptylineplaceholder="true">
+</span></span><span class="line" line="4"><span>Task producer = Task.Run(() =&gt;
+</span></span><span class="line" line="5"><span>{
+</span></span><span class="line" line="6"><span>    for (int i = 1; i &lt;= 10; i++)
+</span></span><span class="line" line="7"><span>    {
+</span></span><span class="line" line="8"><span>        Console.WriteLine($&quot;尝试生产: {i}&quot;);
+</span></span><span class="line" line="9"><span>        bc.Add(i);  // 当队列满时会阻塞
+</span></span><span class="line" line="10"><span>        Console.WriteLine($&quot;  生产成功: {i}&quot;);
+</span></span><span class="line" line="11"><span>    }
+</span></span><span class="line" line="12"><span>    bc.CompleteAdding();
+</span></span><span class="line" line="13"><span>});
+</span></span><span class="line" line="14"><span emptylineplaceholder="true">
+</span></span><span class="line" line="15"><span>Task consumer = Task.Run(async () =&gt;
+</span></span><span class="line" line="16"><span>{
+</span></span><span class="line" line="17"><span>    foreach (var item in bc.GetConsumingEnumerable())
+</span></span><span class="line" line="18"><span>    {
+</span></span><span class="line" line="19"><span>        Console.WriteLine($&quot;消费: {item}&quot;);
+</span></span><span class="line" line="20"><span>        await Task.Delay(500);  // 慢消费
+</span></span><span class="line" line="21"><span>    }
+</span></span><span class="line" line="22"><span>});
+</span></span><span class="line" line="23"><span emptylineplaceholder="true">
+</span></span><span class="line" line="24"><span>await Task.WhenAll(producer, consumer);
+</span></span><span class="line" line="25"><span>// 输出会显示生产者在队列满时阻塞，等待消费者取走
+</span></span></code><!--]--></pre></div><p><!--[-->多生产者-多消费者：<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>using var bc = new BlockingCollection&lt;int&gt;();
+</span></span><span class="line" line="2"><span emptylineplaceholder="true">
+</span></span><span class="line" line="3"><span>// 多个生产者
+</span></span><span class="line" line="4"><span>var producers = Enumerable.Range(1, 3).Select(id =&gt; Task.Run(() =&gt;
+</span></span><span class="line" line="5"><span>{
+</span></span><span class="line" line="6"><span>    for (int i = 1; i &lt;= 5; i++)
+</span></span><span class="line" line="7"><span>    {
+</span></span><span class="line" line="8"><span>        bc.Add(i);
+</span></span><span class="line" line="9"><span>        Console.WriteLine($&quot;生产者{id} 生产: {i}&quot;);
+</span></span><span class="line" line="10"><span>        Thread.Sleep(50);
+</span></span><span class="line" line="11"><span>    }
+</span></span><span class="line" line="12"><span>}));
+</span></span><span class="line" line="13"><span emptylineplaceholder="true">
+</span></span><span class="line" line="14"><span>// 多个消费者
+</span></span><span class="line" line="15"><span>var consumers = Enumerable.Range(1, 2).Select(id =&gt; Task.Run(() =&gt;
+</span></span><span class="line" line="16"><span>{
+</span></span><span class="line" line="17"><span>    foreach (var item in bc.GetConsumingEnumerable())
+</span></span><span class="line" line="18"><span>    {
+</span></span><span class="line" line="19"><span>        Console.WriteLine($&quot;消费者{id} 消费: {item}&quot;);
+</span></span><span class="line" line="20"><span>        Thread.Sleep(100);
+</span></span><span class="line" line="21"><span>    }
+</span></span><span class="line" line="22"><span>}));
+</span></span><span class="line" line="23"><span emptylineplaceholder="true">
+</span></span><span class="line" line="24"><span>await Task.WhenAll(producers);
+</span></span><span class="line" line="25"><span>bc.CompleteAdding();  // 所有生产者完成后标记完成
+</span></span><span class="line" line="26"><span>await Task.WhenAll(consumers);
+</span></span></code><!--]--></pre></div><table><!--[--><thead><!--[--><tr><!--[--><th><!--[-->特性<!--]--></th><th><!--[-->BlockingCollection<!--]--></th><th><!--[-->ConcurrentQueue<!--]--></th><!--]--></tr><!--]--></thead><tbody><!--[--><tr><!--[--><td><!--[-->阻塞操作<!--]--></td><td><!--[-->✅ Add/Take 会阻塞<!--]--></td><td><!--[-->❌ 立即返回<!--]--></td><!--]--></tr><tr><!--[--><td><!--[-->限界<!--]--></td><td><!--[-->✅ 可设置容量<!--]--></td><td><!--[-->❌ 无限制<!--]--></td><!--]--></tr><tr><!--[--><td><!--[-->完成通知<!--]--></td><td><!--[-->✅ CompleteAdding<!--]--></td><td><!--[-->❌ 无<!--]--></td><!--]--></tr><tr><!--[--><td><!--[-->生产-消费模式<!--]--></td><td><!--[-->✅ 完美支持<!--]--></td><td><!--[-->⚠️ 需要轮询<!--]--></td><!--]--></tr><tr><!--[--><td><!--[-->性能<!--]--></td><td><!--[-->略低（有阻塞开销）<!--]--></td><td><!--[-->高<!--]--></td><!--]--></tr><!--]--></tbody><!--]--></table><h4 id="channel"><a href="#channel"><!--[-->Channel<!--]--></a></h4><p><!--[-->而它呢，和我们刚才提到的Concurrentqueue有些相似，还带了个信号量。[[<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>//var queue = new BlockingCollection&lt;Message&gt;(new ConcurrentQueue&lt;Message&gt;());
+</span></span><span class="line" line="2"><span>//var options = new BoundedChannelOptions(10){
+</span></span><span class="line" line="3"><span>//  FullMode = BoundedChannelFullMode.Wait,</span><span> // 满的时候：等待
+</span></span><span class="line" line="4"><span>//  SingleReader = true,</span><span> // 单读者模式
+</span></span><span class="line" line="5"><span>//  SingleWriter = true</span><span> // 单写者模式
+</span></span><span class="line" line="6"><span>//};
+</span></span><span class="line" line="7"><span>var channel = Channel.CreateUnbounded&lt;Message&gt;(
+</span></span><span class="line" line="8"><span emptylineplaceholder="true">
+</span></span><span class="line" line="9"><span>);
+</span></span><span class="line" line="10"><span>var sender = new Thread(SendMessageThread);
+</span></span><span class="line" line="11"><span>var receiver = new Thread(ReceiveMessageThread);
+</span></span><span class="line" line="12"><span>sender.Start(1);
+</span></span><span class="line" line="13"><span>receiver.Start(2);
+</span></span><span class="line" line="14"><span>sender.Join();
+</span></span><span class="line" line="15"><span>Thread.Sleep(100);
+</span></span><span class="line" line="16"><span>receiver.Interrupt();
+</span></span><span class="line" line="17"><span>receiver.Join();
+</span></span><span class="line" line="18"><span>Console.WriteLine(&quot;exit..&quot;);
+</span></span><span class="line" line="19"><span>Console.ReadKey();
+</span></span><span class="line" line="20"><span>void SendMessageThread(object? arg){
+</span></span><span class="line" line="21"><span>    int id = (int)arg!;
+</span></span><span class="line" line="22"><span>    for(int i=1;i&lt;=20;i++){
+</span></span><span class="line" line="23"><span>        //queue.Add(new Message(id, i.ToString()));
+</span></span><span class="line" line="24"><span>        if(channel.Writer.TryWrite(new Message(id, i.ToString())))
+</span></span><span class="line" line="25"><span>        Console.WriteLine($&quot;thread{id} sent {i}&quot;);
+</span></span><span class="line" line="26"><span>        Thread.Sleep(100);
+</span></span><span class="line" line="27"><span>    }
+</span></span><span class="line" line="28"><span>}
+</span></span><span class="line" line="29"><span emptylineplaceholder="true">
+</span></span><span class="line" line="30"><span>void ReceiveMessageThread(object? id){
+</span></span><span class="line" line="31"><span>    try{
+</span></span><span class="line" line="32"><span>        while (true)
+</span></span><span class="line" line="33"><span>        {
+</span></span><span class="line" line="34"><span>            //var message = queue.Take();
+</span></span><span class="line" line="35"><span>            if(channel.Reader.TryRead(out var message))
+</span></span><span class="line" line="36"><span>            Console.WriteLine($&quot;thread {id} received {message.Content} from {message.FromId}&quot;);
+</span></span><span class="line" line="37"><span>        }
+</span></span><span class="line" line="38"><span>    }
+</span></span><span class="line" line="39"><span>    catch (ThreadInterruptedException)
+</span></span><span class="line" line="40"><span>    {
+</span></span><span class="line" line="41"><span>        Console.WriteLine($&quot;therad {id} interrupted&quot;);
+</span></span><span class="line" line="42"><span>    }
+</span></span><span class="line" line="43"><span>}
+</span></span><span class="line" line="44"><span emptylineplaceholder="true">
+</span></span><span class="line" line="45"><span>record Message(int FromId, string Content);
+</span></span></code><!--]--></pre></div><p><!--[-->我们可以改为Task异步类型的，也可以实现，并且channel里面也肯定是实现了异步的，我们可以直接使用Channel对象携带的writer和reader，它们都有异步方法，可以写入和读取。<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>//var queue = new BlockingCollection&lt;Message&gt;(new ConcurrentQueue&lt;Message&gt;());
+</span></span><span class="line" line="2"><span>//var options = new BoundedChannelOptions(10){
+</span></span><span class="line" line="3"><span>//  FullMode = BoundedChannelFullMode.Wait,</span><span> // 满的时候：等待
+</span></span><span class="line" line="4"><span>//  SingleReader = true,</span><span> // 单读者模式
+</span></span><span class="line" line="5"><span>//  SingleWriter = true</span><span> // 单写者模式
+</span></span><span class="line" line="6"><span>//};
+</span></span><span class="line" line="7"><span>var channel = Channel.CreateUnbounded&lt;Message&gt;(
+</span></span><span class="line" line="8"><span>);
+</span></span><span class="line" line="9"><span>using var cts = new CancellationTokenSource();
+</span></span><span class="line" line="10"><span>var token = cts.Token;
+</span></span><span class="line" line="11"><span>var sender = SendMessageThreadAsync(channel.Writer, 1);
+</span></span><span class="line" line="12"><span>var receiver = ReceiveMessageThreadAsync(channel.Reader, 2, token);
+</span></span><span class="line" line="13"><span>await sender;
+</span></span><span class="line" line="14"><span>await Task.Delay(100);
+</span></span><span class="line" line="15"><span>await receiver;
+</span></span><span class="line" line="16"><span emptylineplaceholder="true">
+</span></span><span class="line" line="17"><span>Console.WriteLine(&quot;exit..&quot;);
+</span></span><span class="line" line="18"><span>Console.ReadKey();
+</span></span><span class="line" line="19"><span>async Task SendMessageThreadAsync(ChannelWriter&lt;Message&gt; writer,object? arg){
+</span></span><span class="line" line="20"><span>    int id = (int)arg!;
+</span></span><span class="line" line="21"><span>    for(int i=1;i&lt;=20;i++){
+</span></span><span class="line" line="22"><span>        //queue.Add(new Message(id, i.ToString()));
+</span></span><span class="line" line="23"><span>        await writer.WriteAsync(new Message(id, i.ToString()));
+</span></span><span class="line" line="24"><span>        Console.WriteLine($&quot;thread{id} sent {i}&quot;);
+</span></span><span class="line" line="25"><span>        await Task.Delay(100);
+</span></span><span class="line" line="26"><span>    }
+</span></span><span class="line" line="27"><span>}
+</span></span><span class="line" line="28"><span emptylineplaceholder="true">
+</span></span><span class="line" line="29"><span>async Task ReceiveMessageThreadAsync(ChannelReader&lt;Message&gt; reader,int id, CancellationToken token){
+</span></span><span class="line" line="30"><span>    try{
+</span></span><span class="line" line="31"><span>        while (!token.IsCancellationRequested)
+</span></span><span class="line" line="32"><span>        {
+</span></span><span class="line" line="33"><span>            var message = await reader.ReadAsync();
+</span></span><span class="line" line="34"><span>            Console.WriteLine($&quot;thread {id} received {message.Content} from {message.FromId}&quot;);
+</span></span><span class="line" line="35"><span>        }
+</span></span><span class="line" line="36"><span>    }
+</span></span><span class="line" line="37"><span>    catch (OperationCanceledException)
+</span></span><span class="line" line="38"><span>    {
+</span></span><span class="line" line="39"><span>        Console.WriteLine($&quot;task {id} cancel!&quot;);
+</span></span><span class="line" line="40"><span>    }
+</span></span><span class="line" line="41"><span>}
+</span></span><span class="line" line="42"><span emptylineplaceholder="true">
+</span></span><span class="line" line="43"><span>record Message(int FromId, string Content);
+</span></span></code><!--]--></pre></div><p><!--[-->那么我们怎么实现在传输完成时候这个channel怎么close呢，我们可以不使用cts。直接使用channel.Writer.Complete(); 并且抛出一个Exception。<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>var channel = Channel.CreateUnbounded&lt;Message&gt;(
+</span></span><span class="line" line="2"><span>);
+</span></span><span class="line" line="3"><span emptylineplaceholder="true">
+</span></span><span class="line" line="4"><span>var sender = SendMessageThreadAsync(channel.Writer, 1);
+</span></span><span class="line" line="5"><span>var receiver = ReceiveMessageThreadAsync(channel.Reader, 2);
+</span></span><span class="line" line="6"><span>await sender;
+</span></span><span class="line" line="7"><span>await Task.Delay(100);
+</span></span><span class="line" line="8"><span>channel.Writer.Complete();
+</span></span><span class="line" line="9"><span>await receiver;
+</span></span><span class="line" line="10"><span emptylineplaceholder="true">
+</span></span><span class="line" line="11"><span>Console.WriteLine(&quot;exit..&quot;);
+</span></span><span class="line" line="12"><span emptylineplaceholder="true">
+</span></span><span class="line" line="13"><span>async Task SendMessageThreadAsync(ChannelWriter&lt;Message&gt; writer,object? arg){
+</span></span><span class="line" line="14"><span>    int id = (int)arg!;
+</span></span><span class="line" line="15"><span>    for(int i=1;i&lt;=20;i++){
+</span></span><span class="line" line="16"><span>        //queue.Add(new Message(id, i.ToString()));
+</span></span><span class="line" line="17"><span>        await writer.WriteAsync(new Message(id, i.ToString()));
+</span></span><span class="line" line="18"><span>        Console.WriteLine($&quot;thread{id} sent {i}&quot;);
+</span></span><span class="line" line="19"><span>        await Task.Delay(100);
+</span></span><span class="line" line="20"><span>    }
+</span></span><span class="line" line="21"><span>}
+</span></span><span class="line" line="22"><span emptylineplaceholder="true">
+</span></span><span class="line" line="23"><span>async Task ReceiveMessageThreadAsync(ChannelReader&lt;Message&gt; reader,int id){
+</span></span><span class="line" line="24"><span>    try{
+</span></span><span class="line" line="25"><span>        while (!reader.Completion.IsCompleted)
+</span></span><span class="line" line="26"><span>        {
+</span></span><span class="line" line="27"><span>            var message = await reader.ReadAsync();
+</span></span><span class="line" line="28"><span>            Console.WriteLine($&quot;thread {id} received {message.Content} from {message.FromId}&quot;);
+</span></span><span class="line" line="29"><span>        }
+</span></span><span class="line" line="30"><span>    }
+</span></span><span class="line" line="31"><span>    catch (OperationCanceledException)
+</span></span><span class="line" line="32"><span>    {
+</span></span><span class="line" line="33"><span>        Console.WriteLine($&quot;task {id} cancel!&quot;);
+</span></span><span class="line" line="34"><span>    }
+</span></span><span class="line" line="35"><span>    catch (ChannelClosedException) {
+</span></span><span class="line" line="36"><span>        Console.WriteLine(&quot;closed!&quot;);
+</span></span><span class="line" line="37"><span>    }
+</span></span><span class="line" line="38"><span>}
+</span></span><span class="line" line="39"><span emptylineplaceholder="true">
+</span></span><span class="line" line="40"><span>record Message(int FromId, string Content);
+</span></span></code><!--]--></pre></div><h3 id="同步方法调用异步的实现"><a href="#同步方法调用异步的实现"><!--[-->同步方法调用异步的实现<!--]--></a></h3><p><!--[-->如果我们的场景是在初始化的时候使用一个异步操作去初始化一些信息，就比如说你想要在初始化的时候去使用异步操作对数据库进行IO操作。<!--]--></p><p><!--[-->![[Pasted image 20260329162825.png]]<!--]--></p><h4 id="fireandforget-发后不理"><a href="#fireandforget-发后不理"><!--[-->FireAndForget 发后不理<!--]--></a></h4><p><!--[-->这种方式可以用在构造函数是异步方法的场景，我们可以创建一个叫做SageFireAndForget的方法来封装try-catch，避免 async void导致的程序直接崩溃的情况。<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>using System;
+</span></span><span class="line" line="2"><span emptylineplaceholder="true">
+</span></span><span class="line" line="3"><span>class Program
+</span></span><span class="line" line="4"><span>{
+</span></span><span class="line" line="5"><span>    class MyDataModel
+</span></span><span class="line" line="6"><span>    {
+</span></span><span class="line" line="7"><span>        public List&lt;int&gt;? Data { get; private set; }
+</span></span><span class="line" line="8"><span>        public bool IsDataLoaded { get; private set; } = false;
+</span></span><span class="line" line="9"><span>        public MyDataModel()
+</span></span><span class="line" line="10"><span>        {
+</span></span><span class="line" line="11"><span>            SafeFireAndForget(task: LoadDataAsync(),
+</span></span><span class="line" line="12"><span>            onCompleted:
+</span></span><span class="line" line="13"><span>            () =&gt; IsDataLoaded = true,
+</span></span><span class="line" line="14"><span>            onError:
+</span></span><span class="line" line="15"><span>            (e) =&gt; throw e);
+</span></span><span class="line" line="16"><span>        }
+</span></span><span class="line" line="17"><span emptylineplaceholder="true">
+</span></span><span class="line" line="18"><span>        static async void SafeFireAndForget(Task task, Action? onCompleted = null, Action&lt;Exception&gt;? onError = null)
+</span></span><span class="line" line="19"><span>        {
+</span></span><span class="line" line="20"><span>            try
+</span></span><span class="line" line="21"><span>            {
+</span></span><span class="line" line="22"><span>                await task;
+</span></span><span class="line" line="23"><span>            }
+</span></span><span class="line" line="24"><span>            catch (Exception e)
+</span></span><span class="line" line="25"><span>            {
+</span></span><span class="line" line="26"><span>                onError.Invoke(e);
+</span></span><span class="line" line="27"><span>            }
+</span></span><span class="line" line="28"><span>        }
+</span></span><span class="line" line="29"><span emptylineplaceholder="true">
+</span></span><span class="line" line="30"><span>        async Task LoadDataAsync()
+</span></span><span class="line" line="31"><span>        {
+</span></span><span class="line" line="32"><span>            await Task.Delay(1000);
+</span></span><span class="line" line="33"><span>            throw new Exception(&quot;failed to load data&quot;); // 测试
+</span></span><span class="line" line="34"><span>            Data = Enumerable.Range(1, 10).ToList();
+</span></span><span class="line" line="35"><span>        }
+</span></span><span class="line" line="36"><span>    }
+</span></span><span class="line" line="37"><span>    static void Main()
+</span></span><span class="line" line="38"><span>    {
+</span></span><span class="line" line="39"><span>        var dataModel = new MyDataModel();
+</span></span><span class="line" line="40"><span>    }
+</span></span><span class="line" line="41"><span>}
+</span></span></code><!--]--></pre></div><p><!--[-->还有一种是使用异步工厂函数，不在构造函数里运行逻辑，而是把构造函数设置为private，通过一个静态异步方法来创建实例。<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>public class MyDataModel
+</span></span><span class="line" line="2"><span>{
+</span></span><span class="line" line="3"><span>    public List&lt;int&gt;? Data { get; private set; }
+</span></span><span class="line" line="4"><span>    
+</span></span><span class="line" line="5"><span>    // 私有化构造函数
+</span></span><span class="line" line="6"><span>    private MyDataModel() { }
+</span></span><span class="line" line="7"><span emptylineplaceholder="true">
+</span></span><span class="line" line="8"><span>    // 静态异步工厂
+</span></span><span class="line" line="9"><span>    public static async Task&lt;MyDataModel&gt; CreateAsync()
+</span></span><span class="line" line="10"><span>    {
+</span></span><span class="line" line="11"><span>        var model = new MyDataModel();
+</span></span><span class="line" line="12"><span>        await model.LoadDataAsync(); // 这里可以安全地 await
+</span></span><span class="line" line="13"><span>        return model;
+</span></span><span class="line" line="14"><span>    }
+</span></span><span class="line" line="15"><span emptylineplaceholder="true">
+</span></span><span class="line" line="16"><span>    private async Task LoadDataAsync()
+</span></span><span class="line" line="17"><span>    {
+</span></span><span class="line" line="18"><span>        await Task.Delay(1000);
+</span></span><span class="line" line="19"><span>        Data = Enumerable.Range(1, 10).ToList();
+</span></span><span class="line" line="20"><span>    }
+</span></span><span class="line" line="21"><span>}
+</span></span><span class="line" line="22"><span emptylineplaceholder="true">
+</span></span><span class="line" line="23"><span>// 使用时：
+</span></span><span class="line" line="24"><span>var dataModel = await MyDataModel.CreateAsync();
+</span></span></code><!--]--></pre></div><h4 id="异步任务中实现同步机制"><a href="#异步任务中实现同步机制"><!--[-->异步任务中实现同步机制<!--]--></a></h4><p><!--[-->在C#中要实现异步任务的同步机制，我们需要使用信号量同步，我们需要使用SemaphoreSlim，这个是异步环境中最推荐的同步锁，比lock关键字更加强大，因为它支持 <code><!--[-->WaitAsync()<!--]--></code>，但你也可以在异步任务里使用它的同步 <code><!--[-->Wait()<!--]--></code>。<!--]--></p><p><!--[-->它的使用场景比较宽广，就比如限制并发请求数（流量控制、限流）。保护非线程安全的资源，比如你有一个<strong><!--[-->单例的文件写入流<!--]--></strong>或<strong><!--[-->串口通信对象<!--]--></strong>，异步任务 A 和 B 不能同时往里面写东西。<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>private static readonly SemaphoreSlim _locker = new SemaphoreSlim(1, 1);
+</span></span><span class="line" line="2"><span emptylineplaceholder="true">
+</span></span><span class="line" line="3"><span>public void DoSomething()
+</span></span><span class="line" line="4"><span>{
+</span></span><span class="line" line="5"><span>    _locker.Wait(); // 同步阻塞，确保只有一个任务进入
+</span></span><span class="line" line="6"><span>    try {
+</span></span><span class="line" line="7"><span>        // 执行关键逻辑
+</span></span><span class="line" line="8"><span>    }
+</span></span><span class="line" line="9"><span>    finally {
+</span></span><span class="line" line="10"><span>        _locker.Release();
+</span></span><span class="line" line="11"><span>    }
+</span></span><span class="line" line="12"><span>}
+</span></span><span class="line" line="13"><span emptylineplaceholder="true">
+</span></span><span class="line" line="14"><span>// 异步任务里也可以使用
+</span></span><span class="line" line="15"><span>async Task&lt;int&gt; ComputeAsync(int x){
+</span></span><span class="line" line="16"><span>await _locker.WaitAsync();
+</span></span><span class="line" line="17"><span>await Task.Delay(300);
+</span></span><span class="line" line="18"><span>_locker.Release();  // 记得释放
+</span></span><span class="line" line="19"><span>return x + x;_
+</span></span><span class="line" line="20"><span>}
+</span></span></code><!--]--></pre></div><h3 id="valuetask"><a href="#valuetask"><!--[-->ValueTask<!--]--></a></h3><p><!--[--><code><!--[-->ValueTask<!--]--></code> 是优化内存和压榨性能的神器，简单来说：<strong><!--[--><code><!--[-->Task<!--]--></code> 是一个类（Class），而 <code><!--[-->ValueTask<!--]--></code> 是一个结构体（Struct）。<!--]--></strong><!--]--></p><p><!--[-->我们每创建一个Task的时候，系统都会在<strong><!--[-->堆上分配内存。 如果你的异步方法<!--]--></strong>经常直接返回结果（例如数据已经缓存好了，不需要真的去跑异步逻辑），频繁创建 <code><!--[-->Task<!--]--></code> 对象会产生大量的 <strong><!--[-->GC（垃圾回收）压力<!--]--></strong>。<!--]--></p><p><!--[-->而ValueTask是作为值类型，存储在<strong><!--[-->栈上，如果结果立即可用，它<!--]--></strong>零分配内存，因此使用它可以有效地减少频繁调用的GC开销。<!--]--></p><p><!--[-->我们用一个高性能的<code><!--[-->MyDataService<!--]--></code> 示例，展示了如何结合 <code><!--[-->ValueTask<!--]--></code> 和之前的 <code><!--[-->SemaphoreSlim<!--]--></code>：<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>using System;
+</span></span><span class="line" line="2"><span>using System.Collections.Generic;
+</span></span><span class="line" line="3"><span>using System.Threading;
+</span></span><span class="line" line="4"><span>using System.Threading.Tasks;
+</span></span><span class="line" line="5"><span emptylineplaceholder="true">
+</span></span><span class="line" line="6"><span>public class MyDataService
+</span></span><span class="line" line="7"><span>{
+</span></span><span class="line" line="8"><span>    private List&lt;int&gt;? _cachedData;
+</span></span><span class="line" line="9"><span>    private DateTime _lastFetchTime;
+</span></span><span class="line" line="10"><span>    private readonly SemaphoreSlim _lock = new SemaphoreSlim(1, 1);
+</span></span><span class="line" line="11"><span>    private readonly TimeSpan _cacheDuration = TimeSpan.FromSeconds(5);
+</span></span><span class="line" line="12"><span emptylineplaceholder="true">
+</span></span><span class="line" line="13"><span>    // 使用 ValueTask&lt;T&gt; 减少内存分配
+</span></span><span class="line" line="14"><span>    public async ValueTask&lt;List&lt;int&gt;&gt; GetDataAsync()
+</span></span><span class="line" line="15"><span>    {
+</span></span><span class="line" line="16"><span>        // 场景 A: 缓存有效，直接从栈（Stack）返回结果，零堆分配 (Zero Allocation)
+</span></span><span class="line" line="17"><span>        if (_cachedData != null &amp;&amp; (DateTime.Now - _lastFetchTime) &lt; _cacheDuration)
+</span></span><span class="line" line="18"><span>        {
+</span></span><span class="line" line="19"><span>            return _cachedData; 
+</span></span><span class="line" line="20"><span>        }
+</span></span><span class="line" line="21"><span emptylineplaceholder="true">
+</span></span><span class="line" line="22"><span>        // 场景 B: 需要真正执行异步逻辑
+</span></span><span class="line" line="23"><span>        await _lock.WaitAsync();
+</span></span><span class="line" line="24"><span>        try
+</span></span><span class="line" line="25"><span>        {
+</span></span><span class="line" line="26"><span>            // 双重检查（Double-check locking）
+</span></span><span class="line" line="27"><span>            if (_cachedData != null &amp;&amp; (DateTime.Now - _lastFetchTime) &lt; _cacheDuration)
+</span></span><span class="line" line="28"><span>            {
+</span></span><span class="line" line="29"><span>                return _cachedData;
+</span></span><span class="line" line="30"><span>            }
+</span></span><span class="line" line="31"><span emptylineplaceholder="true">
+</span></span><span class="line" line="32"><span>            // 模拟从 PLC 或 数据库读取数据
+</span></span><span class="line" line="33"><span>            _cachedData = await FetchFromHardwareAsync();
+</span></span><span class="line" line="34"><span>            _lastFetchTime = DateTime.Now;
+</span></span><span class="line" line="35"><span>            
+</span></span><span class="line" line="36"><span>            return _cachedData;
+</span></span><span class="line" line="37"><span>        }
+</span></span><span class="line" line="38"><span>        finally
+</span></span><span class="line" line="39"><span>        {
+</span></span><span class="line" line="40"><span>            _lock.Release();
+</span></span><span class="line" line="41"><span>        }
+</span></span><span class="line" line="42"><span>    }
+</span></span><span class="line" line="43"><span emptylineplaceholder="true">
+</span></span><span class="line" line="44"><span>    private async Task&lt;List&lt;int&gt;&gt; FetchFromHardwareAsync()
+</span></span><span class="line" line="45"><span>    {
+</span></span><span class="line" line="46"><span>        await Task.Delay(100); // 模拟硬件延迟
+</span></span><span class="line" line="47"><span>        return new List&lt;int&gt; { 1, 2, 3, 4, 5 };
+</span></span><span class="line" line="48"><span>    }
+</span></span><span class="line" line="49"><span>}
+</span></span></code><!--]--></pre></div><h3 id="追踪异步任务进度"><a href="#追踪异步任务进度"><!--[-->追踪异步任务进度<!--]--></a></h3><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>public partial class MainWindow : Window
+</span></span><span class="line" line="2"><span>{
+</span></span><span class="line" line="3"><span>    public MainWindow()
+</span></span><span class="line" line="4"><span>    {
+</span></span><span class="line" line="5"><span>        InitializeComponent();
+</span></span><span class="line" line="6"><span>    }
+</span></span><span class="line" line="7"><span emptylineplaceholder="true">
+</span></span><span class="line" line="8"><span>    private async void Button_Click(object sender, RoutedEventArgs e)
+</span></span><span class="line" line="9"><span>    {
+</span></span><span class="line" line="10"><span>        button.IsEnabled = false;
+</span></span><span class="line" line="11"><span>        // job
+</span></span><span class="line" line="12"><span>        try
+</span></span><span class="line" line="13"><span>        {
+</span></span><span class="line" line="14"><span>            await DoJobAsync();
+</span></span><span class="line" line="15"><span>        }
+</span></span><span class="line" line="16"><span>        catch (Exception)
+</span></span><span class="line" line="17"><span>        {
+</span></span><span class="line" line="18"><span emptylineplaceholder="true">
+</span></span><span class="line" line="19"><span>        }
+</span></span><span class="line" line="20"><span>        button.IsEnabled = true;
+</span></span><span class="line" line="21"><span>    }
+</span></span><span class="line" line="22"><span emptylineplaceholder="true">
+</span></span><span class="line" line="23"><span>    async Task DoJobAsync(
+</span></span><span class="line" line="24"><span>        )
+</span></span><span class="line" line="25"><span>    {
+</span></span><span class="line" line="26"><span>        for (int i = 1; i &lt;= 100; i++)
+</span></span><span class="line" line="27"><span>        {
+</span></span><span class="line" line="28"><span>            await Task.Delay(50);
+</span></span><span class="line" line="29"><span>            progressBar.Value = i;
+</span></span><span class="line" line="30"><span>        }
+</span></span><span class="line" line="31"><span>    }
+</span></span><span class="line" line="32"><span>}
+</span></span></code><!--]--></pre></div><p><!--[-->或者可以用IProgerss:
+![[Pasted image 20260330003009.png]]<!--]--></p><h3 id="asyncbarrier实现多个异步同时完成"><a href="#asyncbarrier实现多个异步同时完成"><!--[-->AsyncBarrier实现多个异步同时完成<!--]--></a></h3><p><!--[-->最地道的做法是使用Barrier的异步扩展或者是Task.WhenAll。由于 C# 标准库中没有直接叫 <code><!--[-->AsyncBarrier<!--]--></code> 的类（通常需要自己封装或使用三方库如 <code><!--[-->Microsoft.VisualStudio.Threading<!--]--></code>），我们可以用 <strong><!--[--><code><!--[-->SemaphoreSlim<!--]--></code><!--]--></strong> 或 <strong><!--[--><code><!--[-->TaskCompletionSource<!--]--></code><!--]--></strong> 来实现这个经典的“栅栏”模式。<!--]--></p><p><!--[-->这种开发模式和使用Task.WhelAll是有区别的，因为Task.WhenAll是适用于一次性的任务，比如我们直接启动一堆任务，等待它们完成。但是AsyncBarrier是适用于多阶段的循环任务，就比如我们的PLC扫描循环。<!--]--></p><ul><!--[--><li><!--[-->阶段一：所有人读完寄存器（等待）。<!--]--></li><li><!--[-->阶段二：所有人处理完数据（等待）。<!--]--></li><li><!--[-->循环回第一阶段。<!--]--></li><!--]--></ul><p><!--[-->他和SemaphoreSlim 有种天然相反的感觉，后者是相当于一个固定窗口，只允许限额的任务进去，而前者则是必须达到了限定的额数才开始执行。<!--]--></p><p><!--[-->如果我们不去自己实现的话，也可以去安装Nito.AsyncEX。<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>using System;
+</span></span><span class="line" line="2"><span>using System.Collections.Generic;
+</span></span><span class="line" line="3"><span>using System.Text;
+</span></span><span class="line" line="4"><span emptylineplaceholder="true">
+</span></span><span class="line" line="5"><span>namespace AsyncBarrierSolution;
+</span></span><span class="line" line="6"><span emptylineplaceholder="true">
+</span></span><span class="line" line="7"><span>/// &lt;summary&gt;
+</span></span><span class="line" line="8"><span>/// An asynchronous barrier that blocks the signaler until all other participants have signaled.
+</span></span><span class="line" line="9"><span>/// &lt;/summary&gt;
+</span></span><span class="line" line="10"><span>public class AsyncBarrier
+</span></span><span class="line" line="11"><span>{
+</span></span><span class="line" line="12"><span>    /// &lt;summary&gt;
+</span></span><span class="line" line="13"><span>    /// The number of participants being synchronized.
+</span></span><span class="line" line="14"><span>    /// &lt;/summary&gt;
+</span></span><span class="line" line="15"><span>    private readonly int participantCount;
+</span></span><span class="line" line="16"><span emptylineplaceholder="true">
+</span></span><span class="line" line="17"><span>    /// &lt;summary&gt;
+</span></span><span class="line" line="18"><span>    /// The set of participants who have reached the barrier, with their awaiters that can resume those participants.
+</span></span><span class="line" line="19"><span>    /// &lt;/summary&gt;
+</span></span><span class="line" line="20"><span>    private readonly Stack&lt;Waiter&gt; waiters;
+</span></span><span class="line" line="21"><span emptylineplaceholder="true">
+</span></span><span class="line" line="22"><span>    /// &lt;summary&gt;
+</span></span><span class="line" line="23"><span>    /// Initializes a new instance of the &lt;see cref=&quot;AsyncBarrier&quot;/&gt; class.
+</span></span><span class="line" line="24"><span>    /// &lt;/summary&gt;
+</span></span><span class="line" line="25"><span>    /// &lt;param name=&quot;participants&quot;&gt;The number of participants.&lt;/param&gt;
+</span></span><span class="line" line="26"><span>    public AsyncBarrier(int participants)
+</span></span><span class="line" line="27"><span>    {
+</span></span><span class="line" line="28"><span>        if (participantCount &lt; 0) 
+</span></span><span class="line" line="29"><span>            throw new ArgumentOutOfRangeException(
+</span></span><span class="line" line="30"><span>                nameof(participantCount),
+</span></span><span class="line" line="31"><span>            $&quot;Argument{nameof(participantCount)} must be a positiive number&quot;
+</span></span><span class="line" line="32"><span>            );
+</span></span><span class="line" line="33"><span>        this.participantCount = participants;
+</span></span><span class="line" line="34"><span emptylineplaceholder="true">
+</span></span><span class="line" line="35"><span>        // Allocate the stack so no resizing is necessary.
+</span></span><span class="line" line="36"><span>        // We don&#39;t need space for the last participant, since we never have to store it.
+</span></span><span class="line" line="37"><span>        this.waiters = new Stack&lt;Waiter&gt;(participants - 1);
+</span></span><span class="line" line="38"><span>    }
+</span></span><span class="line" line="39"><span emptylineplaceholder="true">
+</span></span><span class="line" line="40"><span>    /// &lt;inheritdoc cref=&quot;SignalAndWait(CancellationToken)&quot; /&gt;
+</span></span><span class="line" line="41"><span>    public Task SignalAndWait() =&gt; this.SignalAndWait(CancellationToken.None).AsTask();
+</span></span><span class="line" line="42"><span emptylineplaceholder="true">
+</span></span><span class="line" line="43"><span>    /// &lt;summary&gt;
+</span></span><span class="line" line="44"><span>    /// Signals that a participant is ready, and returns a Task
+</span></span><span class="line" line="45"><span>    /// that completes when all other participants have also signaled ready.
+</span></span><span class="line" line="46"><span>    /// &lt;/summary&gt;
+</span></span><span class="line" line="47"><span>    /// &lt;param name=&quot;cancellationToken&quot;&gt;
+</span></span><span class="line" line="48"><span>    /// A token that signals the caller&#39;s lost interest in waiting.
+</span></span><span class="line" line="49"><span>    /// The signal effect of the method is not canceled with the token.
+</span></span><span class="line" line="50"><span>    /// &lt;/param&gt;
+</span></span><span class="line" line="51"><span>    /// &lt;returns&gt;A task which will complete (or may already be completed) when the last participant calls this method.&lt;/returns&gt;
+</span></span><span class="line" line="52"><span>    public ValueTask SignalAndWait(CancellationToken cancellationToken)
+</span></span><span class="line" line="53"><span>    {
+</span></span><span class="line" line="54"><span>        lock (this.waiters)
+</span></span><span class="line" line="55"><span>        {
+</span></span><span class="line" line="56"><span>            if (this.waiters.Count + 1 == this.participantCount)
+</span></span><span class="line" line="57"><span>            {
+</span></span><span class="line" line="58"><span>                // This is the last one we were waiting for.
+</span></span><span class="line" line="59"><span>                // Unleash everyone that preceded this one.
+</span></span><span class="line" line="60"><span>                while (this.waiters.Count &gt; 0)
+</span></span><span class="line" line="61"><span>                {
+</span></span><span class="line" line="62"><span>                    Waiter waiter = this.waiters.Pop();
+</span></span><span class="line" line="63"><span>                    waiter.CompletionSource.TrySetResult(default);
+</span></span><span class="line" line="64"><span>                    waiter.CancellationRegistration.Dispose();
+</span></span><span class="line" line="65"><span>                }
+</span></span><span class="line" line="66"><span emptylineplaceholder="true">
+</span></span><span class="line" line="67"><span>                // And allow this one to continue immediately.
+</span></span><span class="line" line="68"><span>                return new ValueTask(cancellationToken.IsCancellationRequested
+</span></span><span class="line" line="69"><span>                    ? Task.FromCanceled(cancellationToken)
+</span></span><span class="line" line="70"><span>                    : Task.CompletedTask);
+</span></span><span class="line" line="71"><span>            }
+</span></span><span class="line" line="72"><span>            else
+</span></span><span class="line" line="73"><span>            {
+</span></span><span class="line" line="74"><span>                // We need more folks. So suspend this caller.
+</span></span><span class="line" line="75"><span>                TaskCompletionSource&lt;EmptyStruct&gt; tcs = new(TaskCreationOptions.RunContinuationsAsynchronously);
+</span></span><span class="line" line="76"><span>                CancellationTokenRegistration ctr;
+</span></span><span class="line" line="77"><span>                if (cancellationToken.CanBeCanceled)
+</span></span><span class="line" line="78"><span>                {
+</span></span><span class="line" line="79"><span>#if NET
+</span></span><span class="line" line="80"><span>                    ctr = cancellationToken.Register(
+</span></span><span class="line" line="81"><span>                        static (tcs, ct) =&gt; ((TaskCompletionSource&lt;EmptyStruct&gt;)tcs!).TrySetCanceled(ct), tcs);
+</span></span><span class="line" line="82"><span>#else
+</span></span><span class="line" line="83"><span>                    ctr = cancellationToken.Register(
+</span></span><span class="line" line="84"><span>                        static s =&gt;
+</span></span><span class="line" line="85"><span>                        {
+</span></span><span class="line" line="86"><span>                            var t = (Tuple&lt;TaskCompletionSource&lt;EmptyStruct&gt;, CancellationToken&gt;)s!;
+</span></span><span class="line" line="87"><span>                            t.Item1.TrySetCanceled(t.Item2);
+</span></span><span class="line" line="88"><span>                        },
+</span></span><span class="line" line="89"><span>                        Tuple.Create(tcs, cancellationToken));
+</span></span><span class="line" line="90"><span>#endif
+</span></span><span class="line" line="91"><span>                }
+</span></span><span class="line" line="92"><span>                else
+</span></span><span class="line" line="93"><span>                {
+</span></span><span class="line" line="94"><span>                    ctr = default;
+</span></span><span class="line" line="95"><span>                }
+</span></span><span class="line" line="96"><span emptylineplaceholder="true">
+</span></span><span class="line" line="97"><span>                this.waiters.Push(new Waiter(tcs, ctr));
+</span></span><span class="line" line="98"><span>                return new ValueTask(tcs.Task);
+</span></span><span class="line" line="99"><span>            }
+</span></span><span class="line" line="100"><span>        }
+</span></span><span class="line" line="101"><span>    }
+</span></span><span class="line" line="102"><span emptylineplaceholder="true">
+</span></span><span class="line" line="103"><span>    private readonly struct Waiter(TaskCompletionSource&lt;EmptyStruct&gt; completionSource, CancellationTokenRegistration cancellationRegistration)
+</span></span><span class="line" line="104"><span>    {
+</span></span><span class="line" line="105"><span>        internal readonly TaskCompletionSource&lt;EmptyStruct&gt; CompletionSource =&gt; completionSource;
+</span></span><span class="line" line="106"><span emptylineplaceholder="true">
+</span></span><span class="line" line="107"><span>        internal readonly CancellationTokenRegistration CancellationRegistration =&gt; cancellationRegistration;
+</span></span><span class="line" line="108"><span>    }
+</span></span><span class="line" line="109"><span>}
+</span></span><span class="line" line="110"><span emptylineplaceholder="true">
+</span></span><span class="line" line="111"><span>/// &lt;summary&gt;
+</span></span><span class="line" line="112"><span>/// An empty struct.
+</span></span><span class="line" line="113"><span>/// &lt;/summary&gt;
+</span></span><span class="line" line="114"><span>/// &lt;remarks&gt;
+</span></span><span class="line" line="115"><span>/// This can save 4 bytes over System.Object when a type argument is required for a generic type, but entirely unused.
+</span></span><span class="line" line="116"><span>/// &lt;/remarks&gt;
+</span></span><span class="line" line="117"><span>internal readonly struct EmptyStruct
+</span></span><span class="line" line="118"><span>{
+</span></span><span class="line" line="119"><span>    /// &lt;summary&gt;
+</span></span><span class="line" line="120"><span>    /// Gets an instance of the empty struct.
+</span></span><span class="line" line="121"><span>    /// &lt;/summary&gt;
+</span></span><span class="line" line="122"><span>    internal static EmptyStruct Instance
+</span></span><span class="line" line="123"><span>    {
+</span></span><span class="line" line="124"><span>        get { return default(EmptyStruct); }
+</span></span><span class="line" line="125"><span>    }
+</span></span><span class="line" line="126"><span>}
+</span></span></code><!--]--></pre></div><p><!--[-->使用方法：<!--]--></p><div class="_prose-pre-wrap_ffgww_1" style=""><button type="button" class="_prose-pre-run-btn_ffgww_4" title="在 Playground 中编辑并运行" aria-label="在 Playground 中编辑并运行"><span class="_prose-pre-run-btn__icon_ffgww_35" style="-webkit-mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);mask-image:url(&quot;data:image/svg+xml,%3c?xml%20version=&#39;1.0&#39;%20encoding=&#39;utf-8&#39;?%3e%3c!--%20Uploaded%20to:%20SVG%20Repo,%20www.svgrepo.com,%20Collection:%20Solar%20Broken%20Line%20Icons%20--%3e%3csvg%20width=&#39;800px&#39;%20height=&#39;800px&#39;%20viewBox=&#39;0%200%2024%2024&#39;%20fill=&#39;none&#39;%20xmlns=&#39;http://www.w3.org/2000/svg&#39;%3e%3cpath%20d=&#39;M3%2012L3%2018.9671C3%2021.2763%205.53435%2022.736%207.59662%2021.6145L10.7996%2019.8727M3%208L3%205.0329C3%202.72368%205.53435%201.26402%207.59661%202.38548L20.4086%209.35258C22.5305%2010.5065%2022.5305%2013.4935%2020.4086%2014.6474L14.0026%2018.131&#39;%20stroke=&#39;%231C274C&#39;%20stroke-width=&#39;1.5&#39;%20stroke-linecap=&#39;round&#39;/%3e%3c/svg%3e&quot;);" aria-hidden="true"></span><span class="">运行</span></button><pre class="language-cs shiki shiki-themes github-light github-dark"><!--[--><code><span class="line" line="1"><span>public partial class MainViewModel : ObservableObject
+</span></span><span class="line" line="2"><span>{
+</span></span><span class="line" line="3"><span>    public ObservableCollection&lt;string&gt; Results { get; } = [];
+</span></span><span class="line" line="4"><span>    private readonly AsyncBarrier _asyncBarrier = new(3);
+</span></span><span class="line" line="5"><span>    [RelayCommand]
+</span></span><span class="line" line="6"><span>    async Task FirstJobAsync(CancellationToken cancellationToken)
+</span></span><span class="line" line="7"><span>    {
+</span></span><span class="line" line="8"><span>        await Task.Delay(1500, cancellationToken);
+</span></span><span class="line" line="9"><span>        Results.Add(&quot;first job completed.Waiting for others..&quot;);
+</span></span><span class="line" line="10"><span>        await _asyncBarrier.SignalAndWait(cancellationToken);
+</span></span><span class="line" line="11"><span>        Results.Add(&quot;first job done!&quot;);
+</span></span><span class="line" line="12"><span>    }
+</span></span><span class="line" line="13"><span>    [RelayCommand]
+</span></span><span class="line" line="14"><span>    async Task SecondJobAsync(CancellationToken cancellationToken) {
+</span></span><span class="line" line="15"><span>        await Task.Delay(1500, cancellationToken);
+</span></span><span class="line" line="16"><span>        Results.Add($&quot;second job completed.Waiting for others&quot;);
+</span></span><span class="line" line="17"><span>        await _asyncBarrier.SignalAndWait(cancellationToken);
+</span></span><span class="line" line="18"><span>        Results.Add(&quot;second job done!&quot;);
+</span></span><span class="line" line="19"><span>    }
+</span></span><span class="line" line="20"><span>    [RelayCommand]
+</span></span><span class="line" line="21"><span>    async Task ThirdJobAsync(CancellationToken cancellationToken)
+</span></span><span class="line" line="22"><span>    {
+</span></span><span class="line" line="23"><span>        await Task.Delay(1500, cancellationToken);
+</span></span><span class="line" line="24"><span>        Results.Add($&quot;third job completed.Waiting for others&quot;);
+</span></span><span class="line" line="25"><span>        await _asyncBarrier.SignalAndWait(cancellationToken);
+</span></span><span class="line" line="26"><span>        Results.Add(&quot;third job done!&quot;);
+</span></span><span class="line" line="27"><span>    }
+</span></span><span class="line" line="28"><span emptylineplaceholder="true">
+</span></span><span class="line" line="29"><span>}
+</span></span></code><!--]--></pre></div><h3 id="启动后自动执行异步任务"><a href="#启动后自动执行异步任务"><!--[-->启动后自动执行异步任务<!--]--></a></h3><style>html .default .shiki span {color: var(--shiki-default);background: var(--shiki-default-bg);font-style: var(--shiki-default-font-style);font-weight: var(--shiki-default-font-weight);text-decoration: var(--shiki-default-text-decoration);}html .shiki span {color: var(--shiki-default);background: var(--shiki-default-bg);font-style: var(--shiki-default-font-style);font-weight: var(--shiki-default-font-weight);text-decoration: var(--shiki-default-text-decoration);}html .dark .shiki span {color: var(--shiki-dark);background: var(--shiki-dark-bg);font-style: var(--shiki-dark-font-style);font-weight: var(--shiki-dark-font-weight);text-decoration: var(--shiki-dark-text-decoration);}html.dark .shiki span {color: var(--shiki-dark);background: var(--shiki-dark-bg);font-style: var(--shiki-dark-font-style);font-weight: var(--shiki-dark-font-weight);text-decoration: var(--shiki-dark-text-decoration);}html pre.shiki code .sJ8bj, html code.shiki .sJ8bj{--shiki-default:#6A737D;--shiki-dark:#6A737D}html pre.shiki code .sVt8B, html code.shiki .sVt8B{--shiki-default:#24292E;--shiki-dark:#E1E4E8}html pre.shiki code .szBVR, html code.shiki .szBVR{--shiki-default:#D73A49;--shiki-dark:#F97583}html pre.shiki code .sj4cs, html code.shiki .sj4cs{--shiki-default:#005CC5;--shiki-dark:#79B8FF}</style></div></div></article><aside class="_aside_jx7z0_74" aria-label="Table of contents"><div data-scope="toc" data-part="root" id="toc:v-0-0-0" dir="ltr" style="" class="_toc_1eyti_6"><!--[--><h2 data-scope="toc" data-part="title" id="toc:v-0-0-0:title" dir="ltr" class="_title_1eyti_12"><!--[-->本页目录<!--]--></h2><nav data-scope="toc" data-part="nav" id="toc:v-0-0-0:nav" dir="ltr" aria-labelledby="toc:v-0-0-0:title" class="_nav_1eyti_22"><!--[--><ul data-scope="toc" data-part="list" id="toc:v-0-0-0:list" dir="ltr" class="_list_1eyti_27"><!--[--><!--[--><li data-scope="toc" data-part="item" id="toc:v-0-0-0:item-基础知识" dir="ltr" data-value="基础知识" data-depth="2" style="--depth:2;" class="_item_1eyti_36"><!--[--><a data-scope="toc" data-part="link" id="toc:v-0-0-0:link-基础知识" dir="ltr" data-value="基础知识" href="#基础知识" class="_link_1eyti_40"><!--[-->基础知识<!--]--></a><!--]--></li><li data-scope="toc" data-part="item" id="toc:v-0-0-0:item-代码相关" dir="ltr" data-value="代码相关" data-depth="2" style="--depth:2;" class="_item_1eyti_36"><!--[--><a data-scope="toc" data-part="link" id="toc:v-0-0-0:link-代码相关" dir="ltr" data-value="代码相关" href="#代码相关" class="_link_1eyti_40"><!--[-->代码相关<!--]--></a><!--]--></li><li data-scope="toc" data-part="item" id="toc:v-0-0-0:item-原子操作和锁" dir="ltr" data-value="原子操作和锁" data-depth="3" style="--depth:3;" class="_item_1eyti_36"><!--[--><a data-scope="toc" data-part="link" id="toc:v-0-0-0:link-原子操作和锁" dir="ltr" data-value="原子操作和锁" href="#原子操作和锁" class="_link_1eyti_40"><!--[-->原子操作和锁<!--]--></a><!--]--></li><li data-scope="toc" data-part="item" id="toc:v-0-0-0:item-线程启动" dir="ltr" data-value="线程启动" data-depth="3" style="--depth:3;" class="_item_1eyti_36"><!--[--><a data-scope="toc" data-part="link" id="toc:v-0-0-0:link-线程启动" dir="ltr" data-value="线程启动" href="#线程启动" class="_link_1eyti_40"><!--[-->线程启动<!--]--></a><!--]--></li><li data-scope="toc" data-part="item" id="toc:v-0-0-0:item-waithandle" dir="ltr" data-value="waithandle" data-depth="3" style="--depth:3;" class="_item_1eyti_36"><!--[--><a data-scope="toc" data-part="link" id="toc:v-0-0-0:link-waithandle" dir="ltr" data-value="waithandle" href="#waithandle" class="_link_1eyti_40"><!--[-->WaitHandle<!--]--></a><!--]--></li><li data-scope="toc" data-part="item" id="toc:v-0-0-0:item-task" dir="ltr" data-value="task" data-depth="3" style="--depth:3;" class="_item_1eyti_36"><!--[--><a data-scope="toc" data-part="link" id="toc:v-0-0-0:link-task" dir="ltr" data-value="task" href="#task" class="_link_1eyti_40"><!--[-->Task<!--]--></a><!--]--></li><li data-scope="toc" data-part="item" id="toc:v-0-0-0:item-同步上下文" dir="ltr" data-value="同步上下文" data-depth="3" style="--depth:3;" class="_item_1eyti_36"><!--[--><a data-scope="toc" data-part="link" id="toc:v-0-0-0:link-同步上下文" dir="ltr" data-value="同步上下文" href="#同步上下文" class="_link_1eyti_40"><!--[-->同步上下文<!--]--></a><!--]--></li><li data-scope="toc" data-part="item" id="toc:v-0-0-0:item-取消令牌" dir="ltr" data-value="取消令牌" data-depth="3" style="--depth:3;" class="_item_1eyti_36"><!--[--><a data-scope="toc" data-part="link" id="toc:v-0-0-0:link-取消令牌" dir="ltr" data-value="取消令牌" href="#取消令牌" class="_link_1eyti_40"><!--[-->取消令牌<!--]--></a><!--]--></li><li data-scope="toc" data-part="item" id="toc:v-0-0-0:item-同步机制中的并发集合" dir="ltr" data-value="同步机制中的并发集合" data-depth="3" style="--depth:3;" class="_item_1eyti_36"><!--[--><a data-scope="toc" data-part="link" id="toc:v-0-0-0:link-同步机制中的并发集合" dir="ltr" data-value="同步机制中的并发集合" href="#同步机制中的并发集合" class="_link_1eyti_40"><!--[-->同步机制中的并发集合<!--]--></a><!--]--></li><li data-scope="toc" data-part="item" id="toc:v-0-0-0:item-同步方法调用异步的实现" dir="ltr" data-value="同步方法调用异步的实现" data-depth="3" style="--depth:3;" class="_item_1eyti_36"><!--[--><a data-scope="toc" data-part="link" id="toc:v-0-0-0:link-同步方法调用异步的实现" dir="ltr" data-value="同步方法调用异步的实现" href="#同步方法调用异步的实现" class="_link_1eyti_40"><!--[-->同步方法调用异步的实现<!--]--></a><!--]--></li><li data-scope="toc" data-part="item" id="toc:v-0-0-0:item-valuetask" dir="ltr" data-value="valuetask" data-depth="3" style="--depth:3;" class="_item_1eyti_36"><!--[--><a data-scope="toc" data-part="link" id="toc:v-0-0-0:link-valuetask" dir="ltr" data-value="valuetask" href="#valuetask" class="_link_1eyti_40"><!--[-->ValueTask<!--]--></a><!--]--></li><li data-scope="toc" data-part="item" id="toc:v-0-0-0:item-追踪异步任务进度" dir="ltr" data-value="追踪异步任务进度" data-depth="3" style="--depth:3;" class="_item_1eyti_36"><!--[--><a data-scope="toc" data-part="link" id="toc:v-0-0-0:link-追踪异步任务进度" dir="ltr" data-value="追踪异步任务进度" href="#追踪异步任务进度" class="_link_1eyti_40"><!--[-->追踪异步任务进度<!--]--></a><!--]--></li><li data-scope="toc" data-part="item" id="toc:v-0-0-0:item-asyncbarrier实现多个异步同时完成" dir="ltr" data-value="asyncbarrier实现多个异步同时完成" data-depth="3" style="--depth:3;" class="_item_1eyti_36"><!--[--><a data-scope="toc" data-part="link" id="toc:v-0-0-0:link-asyncbarrier实现多个异步同时完成" dir="ltr" data-value="asyncbarrier实现多个异步同时完成" href="#asyncbarrier实现多个异步同时完成" class="_link_1eyti_40"><!--[-->AsyncBarrier实现多个异步同时完成<!--]--></a><!--]--></li><li data-scope="toc" data-part="item" id="toc:v-0-0-0:item-启动后自动执行异步任务" dir="ltr" data-value="启动后自动执行异步任务" data-depth="3" style="--depth:3;" class="_item_1eyti_36"><!--[--><a data-scope="toc" data-part="link" id="toc:v-0-0-0:link-启动后自动执行异步任务" dir="ltr" data-value="启动后自动执行异步任务" href="#启动后自动执行异步任务" class="_link_1eyti_40"><!--[-->启动后自动执行异步任务<!--]--></a><!--]--></li><!--]--><!--]--></ul><!--]--></nav><!--]--></div></aside></div></div><!--]--></main></div><span></span><span></span><span></span><!--]--></div><div id="teleports"></div><script>window.__NUXT__={};window.__NUXT__.config={public:{mdc:{components:{prose:true,map:{},customElements:["mjx-container"]},headings:{anchorLinks:{h1:false,h2:true,h3:true,h4:true,h5:false,h6:false}},highlight:{noApiRoute:true,theme:{default:"github-light",dark:"github-dark"},langs:["json","js","ts","html","css","vue","shell","mdc","md","yaml","c","cpp","csharp","xml","nginx","graphql","cmake","bash","scss"],highlighter:"shiki",shikiEngine:"oniguruma"}},content:{wsUrl:""},i18n:{baseUrl:"",defaultLocale:"zh-CN",rootRedirect:"",redirectStatusCode:302,skipSettingLocaleOnNavigate:false,locales:[{code:"zh-CN",language:"zh-CN",name:"中文",domains:[],defaultForDomains:[]},{code:"en",language:"en-US",name:"English",domains:[],defaultForDomains:[]}],detectBrowserLanguage:{alwaysRedirect:false,cookieCrossOrigin:false,cookieDomain:"",cookieKey:"i18n_redirected",cookieSecure:false,fallbackLocale:"zh-CN",redirectOn:"root",useCookie:false},experimental:{localeDetector:"",typedPages:true,typedOptionsAndMessages:false,alternateLinkCanonicalQueries:true,devCache:false,cacheLifetime:"",stripMessagesPayload:false,preload:false,strictSeo:false,nitroContextDetection:true,httpCacheDuration:10,compactRoutes:false,prerenderMessages:false,optimizeMessageBundling:true},domainLocales:{"zh-CN":{domain:""},en:{domain:""}}}},app:{baseURL:"/kiriyama_blog/",buildId:"f83df91a-5566-403a-b95c-f16c9f46516f",buildAssetsDir:"/_nuxt/",cdnURL:""}}</script><script type="application/json" data-nuxt-data="nuxt-app" data-ssr="true" id="__NUXT_DATA__" data-src="/kiriyama_blog/csharp/csharp%E7%9A%84%E5%A4%9A%E7%BA%BF%E7%A8%8B/_payload.json?_b=f83df91a-5566-403a-b95c-f16c9f46516f">[{"state":1,"once":11,"_errors":12,"serverRendered":6,"path":14,"pinia":15,"prerenderedAt":89},["Reactive",2],{"$si18n:cached-locale-configs":3,"$si18n:resolved-locale":9,"$stheme":10},{"zh-CN":4,"en":7},{"fallbacks":5,"cacheable":6},[],true,{"fallbacks":8,"cacheable":6},[],"","light",["Set"],["ShallowReactive",13],{"page-\u002Fcsharp\u002Fcsharp的多线程":-1},"\u002Fcsharp\u002Fcsharp%E7%9A%84%E5%A4%9A%E7%BA%BF%E7%A8%8B",["Reactive",16],{"reader":17,"playground":61},{"path":18,"title":20,"description":22,"toc":24},["Ref",19],"\u002Fcsharp\u002Fcsharp的多线程",["Ref",21],"C#的多线程",["EmptyRef",23],"\"\"",["Ref",25],["Reactive",26],[27,30,32,35,37,40,43,45,47,49,51,54,56,59],{"id":28,"text":28,"depth":29},"基础知识",2,{"id":31,"text":31,"depth":29},"代码相关",{"id":33,"text":33,"depth":34},"原子操作和锁",3,{"id":36,"text":36,"depth":34},"线程启动",{"id":38,"text":39,"depth":34},"waithandle","WaitHandle",{"id":41,"text":42,"depth":34},"task","Task",{"id":44,"text":44,"depth":34},"同步上下文",{"id":46,"text":46,"depth":34},"取消令牌",{"id":48,"text":48,"depth":34},"同步机制中的并发集合",{"id":50,"text":50,"depth":34},"同步方法调用异步的实现",{"id":52,"text":53,"depth":34},"valuetask","ValueTask",{"id":55,"text":55,"depth":34},"追踪异步任务进度",{"id":57,"text":58,"depth":34},"asyncbarrier实现多个异步同时完成","AsyncBarrier实现多个异步同时完成",{"id":60,"text":60,"depth":34},"启动后自动执行异步任务",{"isOpen":62,"language":64,"originLanguage":66,"filename":67,"code":68,"initialCode":70,"langCodeMap":71,"activeWebTab":78,"webFiles":80,"initialWebFiles":86},["EmptyRef",63],"false",["Ref",65],"typescript",["Ref",65],["EmptyRef",23],["Ref",69],"const nums: number[] = [1, 2, 3, 4, 5]\nconsole.log(\"Squares:\", nums.map(n => n * n))",["Ref",69],["Ref",72],["Reactive",73],{"typescript":69,"javascript":74,"csharp":75,"c":76,"cpp":77},"const nums = [1, 2, 3, 4, 5]\nconsole.log(\"Squares:\", nums.map(n => n * n))","var nums = Enumerable.Range(1, 5).Select(x => x * x);\nConsole.WriteLine(\"Hello from .NET WASM! \" + string.Join(\", \", nums));","#include \u003Cstdio.h>\n\nint main(void) {\n  int nums[] = {1, 2, 3, 4, 5};\n  printf(\"Hello from Clang 22 (C23 WASM)! Squares: \");\n  for (int i = 0; i \u003C 5; ++i) {\n    printf(\"%d \", nums[i] * nums[i]);\n  }\n  printf(\"\\n\");\n  return 0;\n}","#include \u003Ciostream>\n#include \u003Cvector>\n\nint main() {\n  std::vector\u003Cint> nums = {1, 2, 3, 4, 5};\n  std::cout \u003C\u003C \"Hello from Clang 22 (C++23 WASM)! Squares: \";\n  for (int n : nums) {\n    std::cout \u003C\u003C n * n \u003C\u003C \" \";\n  }\n  std::cout \u003C\u003C std::endl;\n  return 0;\n}",["Ref",79],"html",["Ref",81],["Reactive",82],{"html":83,"css":84,"javascript":85},"\u003Cdiv class=\"demo-card\">\n  \u003Cdiv class=\"demo-badge\">HTML + CSS + JS\u003C\u002Fdiv>\n  \u003Ch2 class=\"demo-title\">Interactive Style Playground\u003C\u002Fh2>\n  \u003Cp class=\"demo-desc\">尝试切换上方 CSS \u002F JS 标签页修改样式或交互逻辑，右侧预览会实时响应。\u003C\u002Fp>\n  \u003Cbutton id=\"counter-btn\" class=\"demo-btn\" type=\"button\">\n    Clicked \u003Cspan id=\"count\">0\u003C\u002Fspan> times\n  \u003C\u002Fbutton>\n\u003C\u002Fdiv>",".demo-card {\n  max-width: 360px;\n  margin: 24px auto;\n  padding: 24px;\n  border-radius: 16px;\n  background: linear-gradient(145deg, #ffffff, #f4f4f8);\n  border: 1px solid #e4e4ec;\n  box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.08);\n  font-family: system-ui, -apple-system, sans-serif;\n  color: #1f1f29;\n}\n\n.demo-badge {\n  display: inline-block;\n  padding: 3px 10px;\n  border-radius: 999px;\n  font-size: 12px;\n  font-weight: 600;\n  background: #eef2ff;\n  color: #4f46e5;\n  margin-bottom: 12px;\n}\n\n.demo-title {\n  margin: 0 0 8px;\n  font-size: 18px;\n  font-weight: 700;\n}\n\n.demo-desc {\n  margin: 0 0 18px;\n  font-size: 13.5px;\n  line-height: 1.6;\n  color: #52525b;\n}\n\n.demo-btn {\n  padding: 8px 16px;\n  border-radius: 10px;\n  border: none;\n  background: #4f46e5;\n  color: #ffffff;\n  font-size: 13.5px;\n  font-weight: 600;\n  cursor: pointer;\n  transition: transform 0.15s ease, background 0.15s ease;\n}\n\n.demo-btn:hover {\n  background: #4338ca;\n  transform: translateY(-1px);\n}\n\n.demo-btn:active {\n  transform: translateY(0);\n}","let count = 0;\nconst btn = document.getElementById(\"counter-btn\");\nconst span = document.getElementById(\"count\");\n\nbtn?.addEventListener(\"click\", () => {\n  count += 1;\n  if (span) span.textContent = String(count);\n  console.log(\"Button clicked:\", count);\n});",["Ref",87],["Reactive",88],{"html":83,"css":84,"javascript":85},1798091245125]</script></body></html>

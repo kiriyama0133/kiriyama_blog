@@ -1,0 +1,1 @@
+import{d as e}from"./Bl4estmd.js";import{z as t}from"#entry";function n(){let{t:n}=t(),r=e(()=>n(`site.name`)),i=e(()=>n(`site.description`));function a(e){let t=e?.trim();return t?`${t} · ${r.value}`:r.value}return{siteDescription:i,pageTitle:a}}export{n as t};
